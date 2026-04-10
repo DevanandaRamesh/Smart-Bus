@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports &amp; Analytics | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/auth-guard.js"></script>
+    <style>
+        .period-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .period-tab {
+            padding: 8px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+        .period-tab.active {
+            border-color: var(--admin-primary, #10233f);
+            background: var(--admin-primary, #10233f);
+            color: white;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .summary-card .label {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .summary-card .value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #10233f;
+        }
+        .summary-card .sub {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .export-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-export {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-export:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-pdf { background: #dc2626; color: white; }
+        .btn-csv { background: #16a34a; color: white; }
+        .loading-overlay {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            gap: 10px;
+        }
+        .empty-row td {
+            text-align: center;
+            color: #94a3b8;
+            padding: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item active">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics &amp; Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>Analytics &amp; Reports</h1>
+                <p id="reportRangeLabel">Loading report data...</p>
+            </div>
+            <div class="export-actions">
+                <button id="exportCsvBtn" class="btn-export btn-csv" onclick="downloadCSV()" disabled>
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+                <button id="exportPdfBtn" class="btn-export btn-pdf" onclick="downloadPDF()" disabled>
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Period Tabs -->
+        <div class="period-tabs">
+            <button class="period-tab active" onclick="switchPeriod('weekly', this)">Weekly</button>
+            <button class="period-tab" onclick="switchPeriod('monthly', this)">Monthly</button>
+            <button class="period-tab" onclick="switchPeriod('yearly', this)">Yearly</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="label">Total Revenue</div>
+                <div class="value" id="statRevenue">—</div>
+                <div class="sub" id="statRevenueBase"></div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Confirmed Bookings</div>
+                <div class="value" id="statBookings">—</div>
+                <div class="sub" id="statCancellations"></div>
+            </div>
+            <div class="summary-card">
+                <div class="label">AI Yield Uplift</div>
+                <div class="value" id="statAiDelta">—</div>
+                <div class="sub">vs base fare</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Avg Occupancy</div>
+                <div class="value" id="statOccupancy">—</div>
+                <div class="sub"></div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>Bookings Over Time</h2>
+                </div>
+                <div style="height: 250px; position: relative;">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>Revenue Over Time</h2>
+                </div>
+                <div style="height: 250px; position: relative;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route Performance Table -->
+        <div class="admin-card" style="margin-bottom: 24px;">
+            <div class="card-header">
+                <h2>Route Performance</h2>
+            </div>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Bookings</th>
+                            <th>Confirmed</th>
+                            <th>Cancelled</th>
+                            <th>Revenue</th>
+                            <th>AI Uplift</th>
+                            <th>Avg Fare</th>
+                            <th>Occupancy</th>
+                        </tr>
+                    </thead>
+                    <tbody id="routeTableBody">
+                        <tr><td colspan="8" class="loading-overlay"><i class="fas fa-spinner fa-spin"></i> Loading routes...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top Operators Table -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>Top Performing Operators</h2>
+            </div>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Operator</th>
+                            <th>Bookings</th>
+                            <th>Revenue Generated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="operatorTableBody">
+                        <tr><td colspan="3" class="loading-overlay"><i class="fas fa-spinner fa-spin"></i> Loading operators...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPeriod = 'weekly';
+        let reportData = null;
+        let distributionChartInstance = null;
+        let revenueChartInstance = null;
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('access_token') || localStorage.getItem('token');
+            return token ? { 'Authorization': `Bearer ${token}` } : {};
+        }
+
+        function fmt(num) {
+            return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(num || 0);
+        }
+
+        function fmtCurrency(num) {
+            return '₹' + fmt(num);
+        }
+
+        async function loadReport(period) {
+            currentPeriod = period;
+            reportData = null;
+
+            // Disable buttons while loading
+            document.getElementById('exportPdfBtn').disabled = true;
+            document.getElementById('exportCsvBtn').disabled = true;
+            document.getElementById('reportRangeLabel').textContent = 'Loading report data...';
+
+            // Reset tables
+            document.getElementById('routeTableBody').innerHTML =
+                '<tr><td colspan="8"><div class="loading-overlay"><i class="fas fa-spinner fa-spin"></i> Loading data...</div></td></tr>';
+            document.getElementById('operatorTableBody').innerHTML =
+                '<tr><td colspan="3"><div class="loading-overlay"><i class="fas fa-spinner fa-spin"></i> Loading data...</div></td></tr>';
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/reports/?period=${period}`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || err.detail || `Server error ${res.status}`);
+                }
+
+                reportData = await res.json();
+                renderReport(reportData);
+                document.getElementById('exportPdfBtn').disabled = false;
+                document.getElementById('exportCsvBtn').disabled = false;
+            } catch (e) {
+                console.error('Report load failed:', e);
+                document.getElementById('reportRangeLabel').textContent = 'Failed to load report: ' + e.message;
+                document.getElementById('routeTableBody').innerHTML =
+                    '<tr class="empty-row"><td colspan="8">⚠ Unable to load route data. ' + e.message + '</td></tr>';
+                document.getElementById('operatorTableBody').innerHTML =
+                    '<tr class="empty-row"><td colspan="3">⚠ Unable to load operator data.</td></tr>';
+            }
+        }
+
+        function renderReport(data) {
+            const summary = data.summary || {};
+            const range = data.range || {};
+
+            // Header label
+            document.getElementById('reportRangeLabel').textContent =
+                `${data.period_label || ''} Report  •  ${range.label || ''}`;
+
+            // Summary cards
+            document.getElementById('statRevenue').textContent = fmtCurrency(summary.revenue_total);
+            document.getElementById('statRevenueBase').textContent =
+                `Base: ${fmtCurrency(summary.revenue_base)}`;
+            document.getElementById('statBookings').textContent = fmt(summary.confirmed_bookings);
+            document.getElementById('statCancellations').textContent =
+                `${fmt(summary.cancelled_bookings || 0)} cancelled`;
+            const delta = (summary.pricing_delta_pct || 0).toFixed(1);
+            document.getElementById('statAiDelta').textContent = `+${delta}%`;
+            document.getElementById('statOccupancy').textContent =
+                `${(summary.avg_occupancy || 0).toFixed(1)}%`;
+
+            // Charts
+            const buckets = data.series || [];
+            const labels = buckets.map(b => b.label);
+            const bookingsData = buckets.map(b => b.bookings || 0);
+            const revenueData = buckets.map(b => parseFloat(b.revenue || 0));
+
+            renderChart('distributionChart', distributionChartInstance, labels, bookingsData, '#6366F1', 'Bookings', (inst) => { distributionChartInstance = inst; });
+            renderChart('revenueChart', revenueChartInstance, labels, revenueData, '#10B981', 'Revenue (₹)', (inst) => { revenueChartInstance = inst; });
+
+            // Route table
+            const routes = data.route_details || [];
+            const rtb = document.getElementById('routeTableBody');
+            if (routes.length === 0) {
+                rtb.innerHTML = '<tr class="empty-row"><td colspan="8">No route data for this period.</td></tr>';
+            } else {
+                rtb.innerHTML = routes.map(r => `
+                    <tr>
+                        <td><strong>${r.route || '—'}</strong></td>
+                        <td>${fmt(r.bookings)}</td>
+                        <td>${fmt(r.confirmed_bookings)}</td>
+                        <td>${fmt(r.cancelled_bookings)}</td>
+                        <td style="color:#16a34a;font-weight:600">${fmtCurrency(r.revenue)}</td>
+                        <td>${fmtCurrency(r.ai_delta)}</td>
+                        <td>${fmtCurrency(r.avg_fare)}</td>
+                        <td>${(r.occupancy_rate || 0).toFixed(1)}%</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Operator table
+            const ops = data.operators || [];
+            const otb = document.getElementById('operatorTableBody');
+            if (ops.length === 0) {
+                otb.innerHTML = '<tr class="empty-row"><td colspan="3">No operator data for this period.</td></tr>';
+            } else {
+                otb.innerHTML = ops.map(o => `
+                    <tr>
+                        <td><strong>${o.name || '—'}</strong></td>
+                        <td>${fmt(o.bookings)}</td>
+                        <td style="color:#16a34a;font-weight:600">${fmtCurrency(o.revenue)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function renderChart(canvasId, existingInstance, labels, dataArr, color, label, callback) {
+            if (existingInstance) {
+                existingInstance.data.labels = labels;
+                existingInstance.data.datasets[0].data = dataArr;
+                existingInstance.update();
+                return;
+            }
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const instance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label,
+                        data: dataArr,
+                        backgroundColor: color,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(0,0,0,0.05)' }, beginAtZero: true },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            callback(instance);
+        }
+
+        function switchPeriod(period, btn) {
+            document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            loadReport(period);
+        }
+
+        // PDF: call backend to generate server-side PDF and trigger download
+        async function downloadPDF() {
+            const btn = document.getElementById('exportPdfBtn');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/reports/?period=${currentPeriod}&format=pdf`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || `Server error ${res.status}`);
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `smartbus-${currentPeriod}-report-${new Date().toISOString().slice(0,10)}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('PDF download failed:', err);
+                alert('PDF download failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        // CSV: call backend to generate and download CSV
+        async function downloadCSV() {
+            const btn = document.getElementById('exportCsvBtn');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/reports/?period=${currentPeriod}&format=csv`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || `Server error ${res.status}`);
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `smartbus-${currentPeriod}-report-${new Date().toISOString().slice(0,10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('CSV download failed:', err);
+                alert('CSV download failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReport('weekly');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,845 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SmartBus</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #D84E55;
+            --primary-dark: #C2464C;
+            --secondary: #0A1F44;
+            --accent: #FF6B00;
+            --success: #2ECC71;
+            --bg-color: #F8F9FA;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            display: flex;
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-height: 700px;
+        }
+
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, var(--secondary) 0%, #1a2f4a 100%);
+            color: white;
+            padding: 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo i {
+            color: var(--primary);
+        }
+
+        .brand-logo span {
+            color: var(--primary);
+        }
+
+        .left-panel h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .left-panel p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            padding: 0.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1rem;
+        }
+
+        .features-list i {
+            color: var(--primary);
+            width: 20px;
+        }
+
+        .right-panel {
+            flex: 1.2;
+            padding: 3rem 2rem;
+            max-height: 700px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .login-link {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: var(--text-muted);
+        }
+
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-card {
+            padding: 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .role-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(216, 78, 85, 0.2);
+        }
+
+        .role-card.active {
+            border-color: var(--primary);
+            background: rgba(216, 78, 85, 0.05);
+        }
+
+        .role-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .role-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .role-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .dynamic-form {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dynamic-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(216, 78, 85, 0.1);
+        }
+
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .strength-text {
+            font-size: 0.8rem;
+            margin-top: 4px;
+            color: var(--text-muted);
+        }
+
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 5px 15px rgba(216, 78, 85, 0.3);
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .section-divider::before {
+            margin-right: 15px;
+        }
+
+        .section-divider::after {
+            margin-left: 15px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* File Upload styling */
+        .file-upload-wrapper {
+            position: relative;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #FAFBFD;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--primary);
+            background: rgba(216, 78, 85, 0.02);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-wrapper i {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .smart-alerts-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .left-panel {
+                display: none;
+            }
+
+            .right-panel {
+                padding: 3rem 2rem;
+                max-height: none;
+            }
+
+            .form-group-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <a href="{% url 'home' %}" class="brand-logo">
+                <i class="fas fa-bus"></i> SmartBus
+            </a>
+            <div>
+                <h1>Join the Future of Travel.</h1>
+                <p>Register today to access AI dynamic pricing, predict demand, and save automatically.</p>
+
+                <ul class="features-list">
+                    <li><i class="fas fa-robot"></i> Access to Real-time AI Pricing</li>
+                    <li><i class="fas fa-bell"></i> Instant Price Drop Alerts</li>
+                    <li><i class="fas fa-shield-alt"></i> 100% Secure & verified</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="header-top">
+                <div class="login-link">
+                    Already have an account? <a href="{% url 'login_page' %}">Login</a> |
+                    <a href="{% url 'login_page' %}?role=bus_owner">Bus Owner Login</a>
+                </div>
+            </div>
+
+            <div class="form-header">
+                <h2>Create Account</h2>
+                <p>Select your account type to proceed.</p>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="role-selection">
+                <div class="role-card active" onclick="selectRole('user')" id="card-user" data-register-role="user" role="button" tabindex="0" aria-pressed="true">
+                    <i class="fas fa-user-astronaut"></i>
+                    <h3>Passenger</h3>
+                    <p>Book tickets & enjoy AI prices</p>
+                </div>
+                <div class="role-card" onclick="selectRole('bus_owner')" id="card-owner" data-register-role="bus_owner" role="button" tabindex="0" aria-pressed="false">
+                    <i class="fas fa-bus-alt"></i>
+                    <h3>Bus Owner</h3>
+                    <p>Manage fleet & maximize revenue</p>
+                </div>
+            </div>
+
+            <!-- Success Alert -->
+            <div id="success-alert"
+                style="display:none; padding: 15px; background: rgba(46, 204, 113, 0.1); color: #2ECC71; border-radius: 8px; margin-bottom: 20px; font-weight: 500;">
+                <i class="fas fa-check-circle"></i> <span id="success-text"></span>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="error-alert"
+                style="display:none; padding: 15px; background: rgba(231, 76, 60, 0.1); color: #E74C3C; border-radius: 8px; margin-bottom: 20px; font-weight: 500;">
+                <i class="fas fa-exclamation-circle"></i> <span id="error-text"></span>
+            </div>
+
+            <!-- USER FORM -->
+            <form id="registerForm" class="dynamic-form active">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="user">
+                <div class="section-divider">Personal Details</div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user leading-icon"></i>
+                            <input type="text" id="u_fname" name="firstName" placeholder="John" autocomplete="given-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <div class="input-wrapper">
+                            <i class="far fa-user leading-icon"></i>
+                            <input type="text" id="u_lname" name="lastName" placeholder="Doe" autocomplete="family-name" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope leading-icon"></i>
+                            <input type="email" id="u_email" name="email" placeholder="john@example.com" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone leading-icon"></i>
+                            <input type="tel" id="u_phone" name="phone" placeholder="+91 9876543210" autocomplete="tel" pattern="[0-9\+\s]{10,13}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock leading-icon"></i>
+                            <input type="password" id="u_password" name="password" placeholder="Create a password" autocomplete="new-password"
+                                oninput="checkStrength('u_password', 'u_strength_bar')" required minlength="8">
+                        </div>
+                        <div class="password-strength">
+                            <div id="u_strength_bar" class="strength-bar"></div>
+                        </div>
+                        <span class="strength-text" id="u_strength_text"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock leading-icon"></i>
+                            <input type="password" id="u_confirm_password" name="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider">Optional Information</div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar leading-icon"></i>
+                            <input type="date" id="u_dob" name="dob">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-venus-mars leading-icon"></i>
+                            <select id="u_gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="smart-alerts-box">
+                    <i class="fas fa-bolt"></i>
+                    <div style="flex:1;">
+                        <h4 style="color:var(--secondary); margin-bottom: 5px;">Smart AI Features</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 5px;">Enable our AI to help
+                            you travel smarter and cheaper.</p>
+
+                        <div class="switch-container">
+                            <span style="font-size: 0.95rem; font-weight: 500;">Receive Price Drop Alerts</span>
+                            <label class="switch">
+                                <input type="checkbox" id="u_price_alerts" name="priceAlerts" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="switch-container">
+                            <span style="font-size: 0.95rem; font-weight: 500;">Join Premium Waitlist</span>
+                            <label class="switch">
+                                <input type="checkbox" id="u_premium" name="premium">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" name="terms" required style="width:18px; height:18px; accent-color: var(--primary);">
+                        <span style="font-size:0.9rem; color:var(--text-muted);">I accept <a href="#"
+                                style="color:var(--primary);">Terms & Conditions</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Create Passenger Account <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- OWNER FORM -->
+            <form id="busOwnerRegisterForm" class="dynamic-form">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="bus_owner">
+                <div class="section-divider" style="margin-top:0;">Personal Details</div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user-tie leading-icon"></i>
+                            <input type="text" id="o_name" name="fullName" placeholder="Full Name" autocomplete="name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Direct Phone</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-mobile-alt leading-icon"></i>
+                            <input type="tel" id="o_phone" name="phone" placeholder="Personal Contact" autocomplete="tel" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope leading-icon"></i>
+                            <input type="email" id="o_email" name="email" placeholder="Business Email" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock leading-icon"></i>
+                            <input type="password" id="o_password" name="password" placeholder="Create a password" autocomplete="new-password"
+                                oninput="checkStrength('o_password', 'o_strength_bar')" required minlength="8">
+                        </div>
+                        <div class="password-strength">
+                            <div id="o_strength_bar" class="strength-bar"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock leading-icon"></i>
+                            <input type="password" id="o_confirm_password" name="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider">Business Details</div>
+
+                <div class="form-group">
+                    <label>Company/Agency Name</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-building leading-icon"></i>
+                        <input type="text" id="o_company" name="companyName" placeholder="e.g. Royal Travels Pvt Ltd" autocomplete="organization" required>
+                    </div>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>GST Number (Optional)</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-file-invoice leading-icon"></i>
+                            <input type="text" id="o_gst" name="gstNumber" placeholder="GSTIN">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Operating State</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-map-marker-alt leading-icon"></i>
+                            <select id="o_state" name="state" required>
+                                <option value="">Select State</option>
+                                <option value="kerala">Kerala</option>
+                                <option value="karnataka">Karnataka</option>
+                                <option value="tamil_nadu">Tamil Nadu</option>
+                                <option value="maharashtra">Maharashtra</option>
+                                <option value="delhi">Delhi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider">Document Upload</div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Required for admin
+                    verification.</p>
+
+                <div class="form-group-row">
+                    <div class="form-group file-upload-wrapper">
+                        <i class="fas fa-id-card"></i>
+                        <h4>Upload ID Proof</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Aadhar/PAN/Passport (PDF, JPG)</p>
+                        <input type="file" id="o_id_proof" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                    <div class="form-group file-upload-wrapper">
+                        <i class="fas fa-file-contract"></i>
+                        <h4>Business License</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Trade License/RC (PDF, JPG)</p>
+                        <input type="file" id="o_license" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+
+                <div
+                    style="background: rgba(241,196,15,0.1); padding: 15px; border-radius: 8px; margin-top:20px; display:flex; gap:10px; font-size:0.9rem; color:#B9980D;">
+                    <i class="fas fa-info-circle" style="margin-top:3px;"></i>
+                    <p><strong>Approval Required:</strong> Your operator account will be reviewed by administrators before
+                        you can log in and manage your fleet.</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" name="terms" required style="width:18px; height:18px; accent-color: var(--primary);">
+                        <span style="font-size:0.9rem; color:var(--text-muted);">I accept the <a href="#"
+                                style="color:var(--primary);">Operator Terms & Conditions</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" style="background: var(--secondary);">
+                    Submit Application <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Base -->
+    <script src="{% static 'js/api.js' %}?v=20260322a"></script>
+    <script src="{% static 'js/auth-helper.js' %}?v=20260322a"></script>
+    <script src="{% static 'js/auth-pages.js' %}?v=20260322a"></script>
+    <script>
+        let currentRole = 'user';
+
+        function selectRole(role) {
+            currentRole = role;
+
+            // Switch active cards
+            document.getElementById('card-user').classList.remove('active');
+            document.getElementById('card-owner').classList.remove('active');
+            document.getElementById(`card-${role === 'user' ? 'user' : 'owner'}`).classList.add('active');
+            document.getElementById('card-user').setAttribute('aria-pressed', role === 'user' ? 'true' : 'false');
+            document.getElementById('card-owner').setAttribute('aria-pressed', role === 'bus_owner' ? 'true' : 'false');
+
+            // Switch active forms
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('busOwnerRegisterForm').classList.remove('active');
+            document.getElementById(`${role === 'user' ? 'registerForm' : 'busOwnerRegisterForm'}`).classList.add('active');
+
+            const targetUrl = new URL(window.location.href);
+            targetUrl.searchParams.set('role', role);
+            window.history.replaceState({}, '', `${targetUrl.pathname}?${targetUrl.searchParams.toString()}`);
+        }
+
+        function checkStrength(inputId, barId) {
+            const pwd = document.getElementById(inputId).value;
+            const bar = document.getElementById(barId);
+            const textElement = document.getElementById(inputId.replace('password', 'strength_text'));
+
+            let strength = 0;
+            if (pwd.length >= 8) strength += 25;
+            if (pwd.match(/[a-z]+/)) strength += 25;
+            if (pwd.match(/[A-Z]+/)) strength += 25;
+            if (pwd.match(/[0-9!@#\$%\^\&*\)\(+=._-]+/)) strength += 25;
+
+            bar.style.width = strength + '%';
+
+            if (strength <= 25) { bar.style.backgroundColor = '#E74C3C'; if (textElement) textElement.innerText = "Weak"; }
+            else if (strength <= 50) { bar.style.backgroundColor = '#F1C40F'; if (textElement) textElement.innerText = "Fair"; }
+            else if (strength <= 75) { bar.style.backgroundColor = '#3498DB'; if (textElement) textElement.innerText = "Good"; }
+            else { bar.style.backgroundColor = '#2ECC71'; if (textElement) textElement.innerText = "Strong"; }
+        }
+
+        function showAlert(msg, isError = true) {
+            const errDiv = document.getElementById('error-alert');
+            const succDiv = document.getElementById('success-alert');
+            errDiv.style.display = 'none';
+            succDiv.style.display = 'none';
+
+            if (isError) {
+                document.getElementById('error-text').innerText = msg;
+                errDiv.style.display = 'block';
+                errDiv.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                document.getElementById('success-text').innerText = msg;
+                succDiv.style.display = 'block';
+                succDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function hideAlert() {
+            document.getElementById('error-alert').style.display = 'none';
+            document.getElementById('success-alert').style.display = 'none';
+        }
+
+        document.querySelectorAll('[data-register-role]').forEach((card) => {
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selectRole(card.dataset.registerRole);
+                }
+            });
+        });
+
+        const requestedRole = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase();
+        if (requestedRole === 'bus_owner' || requestedRole === 'owner' || requestedRole === 'operator') {
+            selectRole('bus_owner');
+        }
+
+        window.selectRole = selectRole;
+    </script>
+</body>
+
+</html>

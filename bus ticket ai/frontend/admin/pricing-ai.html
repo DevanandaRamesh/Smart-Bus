@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pricing Control | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item active">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>AI Pricing Control Panel</h1>
+                <p>Manage dynamic pricing algorithms and surge settings.</p>
+            </div>
+            <div
+                style="background: #ECFDF5; color: #065F46; padding: 8px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">
+                <i class="fas fa-circle" style="font-size: 0.5rem; margin-right: 6px;"></i> Model: Live & Optimizing
+            </div>
+        </header>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+            <!-- Prediction Chart -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>Demand Prediction vs Actual</h2>
+                </div>
+                <div style="height: 350px; position: relative; margin-top: 20px;">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Model Parameters -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>Surge Parameters</h2>
+                </div>
+                <div class="config-list">
+                    <div style="margin-bottom: 20px;">
+                        <label
+                            style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px;">
+                            <span>Max Surge Multiplier</span>
+                            <span id="multiplierValue" style="color: var(--admin-primary);">2.5x</span>
+                        </label>
+                        <input type="range" id="multiplierInput" min="1" max="5" step="0.1" value="2.5"
+                            style="width: 100%;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label
+                            style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px;">
+                            <span>Demand Threshold</span>
+                            <span id="thresholdValue" style="color: var(--admin-primary);">85%</span>
+                        </label>
+                        <input type="range" id="thresholdInput" min="50" max="100" value="85" style="width: 100%;">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Pricing Strategy</label>
+                        <select id="strategySelect"
+                            style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                            <option>Balance: Revenue & Occupancy</option>
+                            <option>Aggressive: Maximize Revenue</option>
+                            <option>Growth: Maximize Market Share</option>
+                        </select>
+                    </div>
+                    <button id="updateModelBtn" class="btn"
+                        style="width: 100%; padding: 12px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                        <i class="fas fa-sync-alt me-2"></i> Update AI Model
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Logs / Historical Data -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>Real-time Pricing Recalibrations</h2>
+            </div>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Route</th>
+                            <th>Original</th>
+                            <th>New Price</th>
+                            <th>Reason</th>
+                            <th>AI Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>10:45 AM</td>
+                            <td>Mumbai → Pune</td>
+                            <td>₹450</td>
+                            <td><strong style="color: #EF4444;">₹620</strong></td>
+                            <td>Sudden Demand Spike</td>
+                            <td>94%</td>
+                        </tr>
+                        <tr>
+                            <td>10:32 AM</td>
+                            <td>Bangalore → Chennai</td>
+                            <td>₹850</td>
+                            <td><strong style="color: #EF4444;">₹980</strong></td>
+                            <td>High Booking Velocity</td>
+                            <td>91%</td>
+                        </tr>
+                        <tr>
+                            <td>10:15 AM</td>
+                            <td>Delhi → Jaipur</td>
+                            <td>₹650</td>
+                            <td><strong style="color: #10B981;">₹580</strong></td>
+                            <td>Occupancy Optimization</td>
+                            <td>88%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('predictionChart').getContext('2d');
+
+            // Create gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.3)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [
+                        {
+                            label: 'Predicted Demand',
+                            data: [30, 20, 80, 60, 95, 75, 40],
+                            borderColor: '#4F46E5',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            backgroundColor: 'transparent',
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Actual Bookings',
+                            data: [28, 15, 82, 58, 98, 70, 42],
+                            borderColor: '#10B981',
+                            borderWidth: 3,
+                            backgroundColor: gradient,
+                            fill: true,
+                            pointBackgroundColor: '#10B981',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { size: 12, weight: '500' }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#111827',
+                            padding: 12
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                callback: value => value + '%',
+                                font: { size: 12, weight: '500' },
+                                color: '#6B7280'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 12, weight: '500' },
+                                color: '#6B7280'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Interactive Range Inputs
+            const multiplierInput = document.getElementById('multiplierInput');
+            const multiplierValue = document.getElementById('multiplierValue');
+            const thresholdInput = document.getElementById('thresholdInput');
+            const thresholdValue = document.getElementById('thresholdValue');
+
+            multiplierInput.addEventListener('input', (e) => {
+                multiplierValue.innerText = `${e.target.value}x`;
+            });
+
+            thresholdInput.addEventListener('input', (e) => {
+                thresholdValue.innerText = `${e.target.value}%`;
+            });
+
+            // Model Update Logic
+            const updateBtn = document.getElementById('updateModelBtn');
+            updateBtn.addEventListener('click', () => {
+                const originalText = updateBtn.innerHTML;
+                updateBtn.disabled = true;
+                updateBtn.style.opacity = '0.7';
+                updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Optimizing Model...';
+
+                // Simulate AI recalibration delay
+                setTimeout(() => {
+                    updateBtn.style.background = '#10B981';
+                    updateBtn.innerHTML = '<i class="fas fa-check me-2"></i> Model Recalibrated';
+
+                    alert('AI Dynamic Pricing Model has been optimized with new surge parameters and demand thresholds!');
+
+                    setTimeout(() => {
+                        updateBtn.disabled = false;
+                        updateBtn.style.opacity = '1';
+                        updateBtn.style.background = 'var(--admin-primary)';
+                        updateBtn.innerHTML = originalText;
+                    }, 2000);
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+
+</html>

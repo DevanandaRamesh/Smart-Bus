@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Favorite Buses | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <link rel="stylesheet" href="static/css/passenger-pages.css">
+    <script src="static/js/api.js?v=20260323b"></script>
+    <script src="static/js/modern-dashboard.js?v=20260323b"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sidebar-footer">
+                <a href="/login.html" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <div class="nav-search">
+                    <i class="fas fa-star"></i>
+                    <input type="text" placeholder="Favorite buses are tracked automatically">
+                </div>
+                <div class="nav-actions">
+                    <div class="notification-bell" onclick="location.href='/notifications/'">
+                        <i class="far fa-bell"></i>
+                        <span class="unread-badge">0</span>
+                    </div>
+                    <div class="user-profile-dropdown" onclick="location.href='/profile/'">
+                        <img src="" alt="User Avatar" class="profile-img">
+                        <div class="user-info-text desktop-only">
+                            <strong id="dashboard-user-name" style="display: block; font-size: 14px;">Passenger</strong>
+                            <small id="dashboard-user-membership" style="color: var(--text-muted); font-size: 12px;">Loading membership</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <section class="hero-panel">
+                    <span class="page-shell-eyebrow"><i class="fas fa-star"></i> Favorite Buses</span>
+                    <h1 class="page-shell-title">Favorite Buses</h1>
+                    <p class="page-shell-subtitle">Buses you view the most are collected here automatically so you can reopen them quickly.</p>
+                </section>
+
+                <section class="passenger-card" style="margin-top: 28px;">
+                    <div class="passenger-card-header">
+                        <div>
+                            <h2 class="passenger-card-title">Favorite Bus Summary</h2>
+                            <p class="passenger-card-subtitle">Your top tracked bus and total favorite-bus count.</p>
+                        </div>
+                    </div>
+                    <div class="mini-metric-grid">
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-star"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="favoriteBusesCount">-</div>
+                                <div class="mini-metric-label">Tracked favorite buses</div>
+                            </div>
+                        </div>
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-bus"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="favoriteBusesTopName">-</div>
+                                <div class="mini-metric-label" id="favoriteBusesTopMeta">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="passenger-card" style="margin-top: 28px;">
+                    <div class="passenger-card-header">
+                        <div>
+                            <h2 class="passenger-card-title">Tracked Favorite Buses</h2>
+                            <p class="passenger-card-subtitle">Open one of your favorite buses again or jump back into route search.</p>
+                        </div>
+                        <a href="/search-buses/" class="btn btn-outline">Search New Bus</a>
+                    </div>
+                    <div class="collection-grid" id="favoriteBusesGrid">
+                        <div class="passenger-empty-state" style="grid-column: 1 / -1;">
+                            <i class="fas fa-star"></i>
+                            <div>Loading favorite buses.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

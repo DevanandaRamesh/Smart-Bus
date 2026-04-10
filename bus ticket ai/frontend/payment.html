@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Booking Confirmation | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <script src="/static/js/api.js?v=20260402e"></script>
+    <script src="/static/js/modern-dashboard.js?v=20260402e"></script>
+    <style>
+        .payment-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .passenger-form {
+            background: var(--surface-white);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 30px;
+        }
+
+        .benefit-card {
+            background: rgba(26, 62, 122, 0.05);
+            border: 1px dashed var(--primary-blue);
+            color: var(--primary-blue);
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item active">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+                <a href="my-bookings.html" class="nav-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a href="loyalty.html" class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Loyalty Points</span>
+                </a>
+                <a href="membership.html" class="nav-item">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Membership</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <h2 id="payment-page-title" style="font-size: 20px;">Complete Your Booking</h2>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="payment-container">
+                    <div class="passenger-form" id="payment-primary-card">
+                        <h4 id="payment-section-title" style="margin-bottom: 20px;">Passenger Details</h4>
+                        <p id="payment-route-summary" style="margin-bottom: 16px; color: var(--text-muted);">Loading selected trip.</p>
+                        <div class="input-group" id="payment-name-group" style="margin-bottom: 20px;">
+                            <label id="payment-name-label">Full Name</label>
+                            <input type="text" id="passenger-name" placeholder="Enter Full Name"
+                                style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                        </div>
+                        <div class="input-group" id="payment-age-group" style="margin-bottom: 20px;">
+                            <label>Age</label>
+                            <input type="number" id="passenger-age" placeholder="Enter Age"
+                                style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                        </div>
+                        <div class="input-group" id="payment-phone-group" style="margin-bottom: 20px;">
+                            <label id="payment-phone-label">Phone Number</label>
+                            <input type="tel" id="passenger-phone" placeholder="Enter Phone Number"
+                                style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                        </div>
+                        <div class="input-group" id="payment-gender-group" style="margin-bottom: 20px;">
+                            <label>Gender</label>
+                            <select id="passenger-gender" 
+                                style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                <option value="male">Male</option>
+                                <option value="female" id="gender-female-opt">Female</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="margin-bottom: 20px;">
+                            <label>Payment Method</label>
+                            <select id="payment-method"
+                                style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                                <option value="upi">UPI</option>
+                                <option value="credit_card">Credit Card</option>
+                                <option value="debit_card">Debit Card</option>
+                                <option value="net_banking">Net Banking</option>
+                                <option value="wallet">Wallet</option>
+                            </select>
+                        </div>
+                        <div class="benefit-card">
+                            <i class="fas fa-info-circle"></i>
+                            <div><strong>AI Saving:</strong> <span id="ai-saving-text">Calculating dynamic savings...</span></div>
+                        </div>
+                        <div class="benefit-card" style="margin-top: 12px;">
+                            <i class="fas fa-chair"></i>
+                            <div><strong id="payment-selected-label">Selected Seats:</strong> <span id="payment-selected-seats">-</span></div>
+                        </div>
+                    </div>
+
+                    <div class="passenger-form">
+                        <h4 id="payment-account-section-title" style="margin-bottom: 20px;">Loyalty & Membership</h4>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <label id="payment-loyalty-copy">Loyalty points available</label>
+                            <span id="payment-loyalty-value" style="color: var(--primary-blue); font-weight: 700;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <label id="payment-membership-copy">Membership</label>
+                            <span id="payment-membership-value" style="color: var(--success-green); font-weight: 700;">-</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" id="btn-submit-payment"
+                        style="width: 100%; height: 50px; font-size: 16px; font-weight: 700;">Confirm Booking</button>
+                    <p style="text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 15px;">By
+                        proceeding, you agree to our Terms of Service.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

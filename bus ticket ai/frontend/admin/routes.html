@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Management | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="/static/js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item active">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>Route Management</h1>
+                <p>Define travel paths and set base pricing.</p>
+            </div>
+            <button class="btn"
+                style="padding: 12px 24px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-plus me-2"></i> Add New Route
+            </button>
+        </header>
+
+        <div class="admin-card">
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Origin</th>
+                            <th>Destination</th>
+                            <th>Distance</th>
+                            <th>Base Price</th>
+                            <th>Operational Since</th>
+                            <th>Demand Profile</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#RT-001</td>
+                            <td><strong>Mumbai</strong></td>
+                            <td><strong>Pune</strong></td>
+                            <td>150 km</td>
+                            <td><i class="fas fa-indian-rupee-sign"></i> 450</td>
+                            <td>Jan 2024</td>
+                            <td><span class="status-pill error">High Demand</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-danger); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#RT-002</td>
+                            <td><strong>Bangalore</strong></td>
+                            <td><strong>Chennai</strong></td>
+                            <td>350 km</td>
+                            <td><i class="fas fa-indian-rupee-sign"></i> 850</td>
+                            <td>Feb 2024</td>
+                            <td><span class="status-pill warning">Moderate</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-danger); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#RT-003</td>
+                            <td><strong>Delhi</strong></td>
+                            <td><strong>Jaipur</strong></td>
+                            <td>280 km</td>
+                            <td><i class="fas fa-indian-rupee-sign"></i> 650</td>
+                            <td>Mar 2024</td>
+                            <td><span class="status-pill success">Steady</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-danger); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>Quick Fare Manager</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <div class="config-item">
+                    <label>Select Route</label>
+                    <select style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                        <option>Mumbai → Pune</option>
+                        <option>Bangalore → Chennai</option>
+                        <option>Delhi → Jaipur</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label>New Base Price (₹)</label>
+                    <input type="number" placeholder="450"
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                </div>
+                <div class="config-item">
+                    <label>Action</label>
+                    <button class="btn"
+                        style="width: 100%; padding: 10px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600;">Update
+                        Price</button>
+                </div>
+            </div>
+            <p style="margin-top: 16px; font-size: 0.8rem; color: var(--admin-text-sub);">
+                <i class="fas fa-info-circle"></i> Updating base price will automatically trigger the AI pricing model
+                to recalibrate surges.
+            </p>
+        </div>
+    </main>
+</body>
+
+</html>

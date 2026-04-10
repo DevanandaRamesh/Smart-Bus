@@ -1,0 +1,31 @@
+--- 5 Latest Routes ---
+ID: fc156319-d293-4940-a34f-703d0786b473, Source: Kochi, Dest: Hydrabad, Dept: 03:00:00, Arr: 00:00:00, Dur: 9.00, Active: True
+ID: 118d9d41-93d5-4734-91a1-041c1d0fb6d4, Source: Kochi, Dest: Kozhikode, Dept: 02:13:00, Arr: 16:03:00, Dur: 5.00, Active: True
+ID: ff399452-be4d-4949-9ae2-cce503cd9f0b, Source: Kochi, Dest: Bangalore, Dept: 16:00:00, Arr: 03:00:00, Dur: 11.00, Active: True
+ID: 8ad68406-7213-48dd-9ab5-f0a426bc7925, Source: Kochi, Dest: Kollam, Dept: 09:23:00, Arr: 01:23:00, Dur: 4.00, Active: True
+ID: 198506a4-b289-419e-868c-cf22aac5c8e1, Source: Kochi, Dest: Kollam, Dept: 04:04:00, Arr: 08:04:00, Dur: 4.00, Active: True
+
+--- 5 Latest Buses ---
+ID: 80248e73-a6e5-4f4b-bcfc-651d0d9d3409, Number: kl-58-j -0856, Route: Bangalore to Kolkata, Seats: 56, Active: True
+ID: 61db9c58-8ccd-4a7f-93df-8e97b1f79501, Number: KL  - 09 B624 - 14, Route: Kochi to Kozhikode, Seats: 49, Active: True
+ID: e7a344b9-26bb-48f0-9b0b-065a2ee678b6, Number: KL-23- 007 -B3, Route: Kochi to Bangalore, Seats: 50, Active: True
+ID: 3c03449a-1ce3-4d9f-b63a-496fcfc42209, Number: Kl 9812ty56, Route: Kochi to Kollam, Seats: 45, Active: True
+ID: f954cae4-c5d9-41df-ae53-f40acbf08509, Number: KL - 09- 89BY76, Route: Kochi to Kollam, Seats: 45, Active: True
+
+--- 5 Latest Schedules ---
+Bus: KL  - 09 B624 - 14, Dept: 2026-06-22 20:43:00+00:00, Arr: 2026-06-23 10:33:00+00:00, Avail: 49
+Bus: KL - 09- 89BY76, Dept: 2026-06-22 22:34:00+00:00, Arr: 2026-06-23 02:34:00+00:00, Avail: 45
+Bus: KL  - 09 B624 - 14, Dept: 2026-06-21 20:43:00+00:00, Arr: 2026-06-22 10:33:00+00:00, Avail: 49
+Bus: KL  - 09 B624 - 14, Dept: 2026-06-19 20:43:00+00:00, Arr: 2026-06-20 10:33:00+00:00, Avail: 49
+Bus: KL  - 09 B624 - 14, Dept: 2026-06-20 20:43:00+00:00, Arr: 2026-06-21 10:33:00+00:00, Avail: 49
+
+--- Today's Schedules ---
+Count for 2026-03-26: 8
+Bus: KL - 09- 89BY76, Route: Kochi to Kollam
+Bus: KL - 09- 89BY76, Route: Kochi to Kollam
+Bus: KL - 09- 89BY76, Route: Kochi to Kollam
+Bus: Kl 9812ty56, Route: Kochi to Kollam
+Bus: kl58j0856, Route: Kochi to Kozhikode
+Bus: KL  - 09 B624 - 14, Route: Kochi to Kozhikode
+Bus: KL  - 09 B624 - 14, Route: Kochi to Kozhikode
+Bus: KL  - 09 B624 - 14, Route: Kochi to Kozhikode

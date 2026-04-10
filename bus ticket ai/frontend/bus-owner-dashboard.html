@@ -1,0 +1,412 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ owner_page_meta.title }} | SmartBus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/bus-owner-dashboard.css' %}?v=20260322e">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="owner-portal" data-owner-tab="{{ owner_page_tab }}" data-profile-name="{% firstof request.user.get_full_name request.user.email 'Bus Operator' %}">
+    <aside class="owner-sidebar">
+        <div class="owner-brand">
+            <a class="owner-brand-link" href="{% url 'owner_dashboard' %}">
+                <i class="fas fa-bus-alt"></i>
+                <span>SmartBus</span>
+            </a>
+        </div>
+
+        <div class="owner-sidebar-section">
+            <div class="owner-sidebar-title">Overview</div>
+            <a class="owner-nav-link {% if owner_page_tab == 'dashboard' %}active{% endif %}" href="{% url 'owner_dashboard' %}">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="owner-sidebar-section">
+            <div class="owner-sidebar-title">Operations</div>
+            <a class="owner-nav-link {% if owner_page_tab == 'buses' %}active{% endif %}" href="{% url 'owner_portal_page' 'buses' %}"><i class="fas fa-bus"></i><span>Buses</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'routes' %}active{% endif %}" href="{% url 'owner_portal_page' 'routes' %}"><i class="fas fa-route"></i><span>Routes</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'add-stops' %}active{% endif %}" href="{% url 'owner_portal_page' 'add-stops' %}"><i class="fas fa-map-marker-alt"></i><span>Add Stops</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'stop-status' %}active{% endif %}" href="{% url 'owner_portal_page' 'stop-status' %}"><i class="fas fa-location-dot"></i><span>Stop Status</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'bookings' %}active{% endif %}" href="{% url 'owner_portal_page' 'bookings' %}"><i class="fas fa-ticket-alt"></i><span>Bookings</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'upcoming-trips' %}active{% endif %}" href="{% url 'owner_portal_page' 'upcoming-trips' %}"><i class="fas fa-calendar-day"></i><span>Upcoming Trips</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'booking-history' %}active{% endif %}" href="{% url 'owner_portal_page' 'booking-history' %}"><i class="fas fa-clock-rotate-left"></i><span>Booking History</span></a>
+        </div>
+
+        <div class="owner-sidebar-section">
+            <div class="owner-sidebar-title">Analytics</div>
+            <a class="owner-nav-link {% if owner_page_tab == 'revenue' %}active{% endif %}" href="{% url 'owner_portal_page' 'revenue' %}"><i class="fas fa-indian-rupee-sign"></i><span>Revenue Analytics</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'demand-forecast' %}active{% endif %}" href="{% url 'owner_portal_page' 'demand-forecast' %}"><i class="fas fa-brain"></i><span>Demand Forecast</span></a>
+        </div>
+
+        <div class="owner-sidebar-section">
+            <div class="owner-sidebar-title">Experience & Safety</div>
+            <a class="owner-nav-link {% if owner_page_tab == 'bus-features' %}active{% endif %}" href="{% url 'owner_portal_page' 'bus-features' %}"><i class="fas fa-wifi"></i><span>Bus Amenities</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'safety' %}active{% endif %}" href="{% url 'owner_portal_page' 'safety' %}"><i class="fas fa-shield-heart"></i><span>Safety Management</span></a>
+            <a class="owner-nav-link {% if owner_page_tab == 'notifications' %}active{% endif %}" href="{% url 'owner_portal_page' 'notifications' %}"><i class="fas fa-bell"></i><span>Notifications</span><span class="owner-nav-badge" id="ownerSidebarNotificationBadge">0</span></a>
+        </div>
+
+        <div class="owner-sidebar-section">
+            <div class="owner-sidebar-title">Account</div>
+            <a class="owner-nav-link" href="{% url 'home' %}" id="ownerLogoutLink"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <main class="owner-main">
+        <header class="owner-topbar">
+            <div class="owner-heading">
+                <h1>{{ owner_page_meta.title }}</h1>
+                <p>{{ owner_page_meta.subtitle }}</p>
+            </div>
+            <div class="owner-topbar-actions">
+                <a class="owner-icon-button" href="{% url 'owner_portal_page' 'notifications' %}">
+                    <i class="fas fa-bell"></i>
+                    <span class="owner-nav-badge" id="ownerHeaderNotificationBadge">0</span>
+                </a>
+                <div class="owner-profile-card">
+                    <div class="owner-avatar" id="ownerProfileAvatar">{% firstof request.user.first_name|slice:":1" request.user.email|slice:":1" "O" %}</div>
+                    <div class="owner-profile-meta">
+                        <strong>{% firstof request.user.get_full_name request.user.email "Bus Operator" %}</strong>
+                        <span>{% if request.user.role == 'admin' %}Admin Operator{% else %}Bus Owner{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="owner-page">
+            {% if owner_page_tab == 'dashboard' %}
+            <div class="owner-stats-grid">
+                <article class="owner-stat-card"><div class="owner-stat-icon"><i class="fas fa-bus"></i></div><div class="owner-stat-content"><strong id="ownerStatBuses">0</strong><span>Total buses managed</span></div></article>
+                <article class="owner-stat-card info"><div class="owner-stat-icon"><i class="fas fa-route"></i></div><div class="owner-stat-content"><strong id="ownerStatRoutes">0</strong><span>Active routes</span></div></article>
+                <article class="owner-stat-card"><div class="owner-stat-icon"><i class="fas fa-ticket-alt"></i></div><div class="owner-stat-content"><strong id="ownerStatBookings">0</strong><span>Today's bookings</span></div></article>
+                <article class="owner-stat-card success"><div class="owner-stat-icon"><i class="fas fa-wallet"></i></div><div class="owner-stat-content"><strong id="ownerStatRevenue">INR 0</strong><span>Monthly revenue</span></div></article>
+                <article class="owner-stat-card warning"><div class="owner-stat-icon"><i class="fas fa-calendar-day"></i></div><div class="owner-stat-content"><strong id="ownerStatUpcomingTrips">0</strong><span>Upcoming trips</span></div></article>
+                <article class="owner-stat-card info"><div class="owner-stat-icon"><i class="fas fa-chair"></i></div><div class="owner-stat-content"><strong id="ownerStatOccupancy">0%</strong><span>Average seat occupancy</span></div></article>
+                <article class="owner-stat-card warning"><div class="owner-stat-icon"><i class="fas fa-fire"></i></div><div class="owner-stat-content"><strong id="ownerStatHighDemand">0</strong><span>High-demand alerts</span></div></article>
+            </div>
+
+            <div class="owner-grid-2">
+                <article class="owner-card owner-chart-card">
+                    <div class="owner-card-header"><div><h2>Revenue trend</h2><p class="owner-card-subtitle">Last seven days of confirmed booking revenue.</p></div></div>
+                    <div class="owner-chart-shell owner-chart-shell-dashboard">
+                        <canvas id="ownerDashboardRevenueChart"></canvas>
+                    </div>
+                </article>
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Demand prediction alerts</h2><p class="owner-card-subtitle">AI-based route demand signals for the next few departures.</p></div></div>
+                    <div id="ownerDashboardDemandAlerts" class="owner-insight-list"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading demand alerts...</div></div>
+                </article>
+            </div>
+
+            <div class="owner-grid-2">
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Upcoming departures</h2><p class="owner-card-subtitle">Next scheduled trips with seats and demand context.</p></div><a class="owner-btn ghost" href="{% url 'owner_portal_page' 'upcoming-trips' %}">View all trips</a></div>
+                    <div class="owner-table-wrap">
+                        <table class="owner-table">
+                            <thead><tr><th>Bus</th><th>Route</th><th>Departure</th><th>Seats</th><th>Demand</th></tr></thead>
+                            <tbody id="ownerDashboardUpcomingBody"><tr><td colspan="5" class="owner-loading-state">Loading trips...</td></tr></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Recent bookings</h2><p class="owner-card-subtitle">Latest passenger reservations across your buses.</p></div><a class="owner-btn ghost" href="{% url 'owner_portal_page' 'bookings' %}">Open bookings</a></div>
+                    <div class="owner-table-wrap">
+                        <table class="owner-table">
+                            <thead><tr><th>Passenger</th><th>Route</th><th>Seats</th><th>Status</th></tr></thead>
+                            <tbody id="ownerDashboardRecentBookingsBody"><tr><td colspan="4" class="owner-loading-state">Loading bookings...</td></tr></tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+            {% elif owner_page_tab == 'buses' %}
+            <div class="owner-grid-2">
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Add or update bus</h2><p class="owner-card-subtitle">Register buses, assign routes, define seat capacity, and onboard facilities.</p></div></div>
+                    <form id="ownerBusForm" novalidate>
+                        <div class="owner-form-grid">
+                            <div class="owner-form-group"><label for="ownerBusNumber">Bus number</label><input id="ownerBusNumber" class="owner-input" type="text" placeholder="e.g. KL-07-BX-1023" required></div>
+                            <div class="owner-form-group"><label for="ownerBusType">Bus type</label><select id="ownerBusType" class="owner-select" required><option value="">Select type</option><option value="ac_seater">AC Seater</option><option value="non_ac_seater">Non-AC Seater</option><option value="ac_sleeper">AC Sleeper</option><option value="non_ac_sleeper">Non-AC Sleeper</option><option value="volvo">Volvo</option><option value="luxury">Luxury</option></select></div>
+                            <div class="owner-form-group"><label for="ownerBusSeats">Total seats</label><input id="ownerBusSeats" class="owner-input" type="number" min="1" placeholder="40" required></div>
+                            <div class="owner-form-group">
+                                <label for="ownerBusRoute">Assigned route</label>
+                                <select id="ownerBusRoute" class="owner-select"><option value="">Select route (optional)</option></select>
+                            </div>
+                            <div class="owner-form-group"><label for="ownerBusRouteFrom">From</label><input id="ownerBusRouteFrom" class="owner-input" type="text" placeholder="Enter source city" list="ownerBusRouteFromOptions" autocomplete="off"></div>
+                            <div class="owner-form-group"><label for="ownerBusRouteTo">To</label><input id="ownerBusRouteTo" class="owner-input" type="text" placeholder="Enter destination city" list="ownerBusRouteToOptions" autocomplete="off"></div>
+                            <div class="owner-form-group"><label for="ownerBusCharge">Bus charge per person</label><input id="ownerBusCharge" class="owner-input" type="number" min="0" step="0.01" placeholder="e.g. 650"></div>
+                            <div class="owner-form-group"><label for="ownerBusComfort">Comfort level</label><input id="ownerBusComfort" class="owner-input" type="number" min="1" max="5" value="1"></div>
+                            <div class="owner-form-group"><label for="ownerBusImage">Bus image</label><input id="ownerBusImage" class="owner-input" type="file" accept="image/*"></div>
+                            <div class="owner-form-group full-width">
+                                <div class="owner-note alt">
+                                    You can either choose the assigned route from the dropdown or just type the <strong>From</strong> and <strong>To</strong> cities. If the typed route matches an existing saved route, it will be linked automatically. If it does not exist yet, complete the new route details below and the route will be created while saving the bus.
+                                </div>
+                            </div>
+                            <div class="owner-form-group full-width owner-inline-panel" id="ownerBusNewRouteFields" hidden>
+                                <div class="owner-section-subtitle">New route details</div>
+                                <div class="owner-card-subtitle" style="margin-bottom: 16px;">These details are used only when the typed From and To cities do not match an existing route.</div>
+                                <div class="owner-form-grid">
+                                    <div class="owner-form-group"><label for="ownerBusRouteDistance">Distance (km)</label><input id="ownerBusRouteDistance" class="owner-input" type="number" min="1" step="0.1" placeholder="e.g. 185"></div>
+                                    <div class="owner-form-group"><label for="ownerBusRouteDuration">Duration (hours)</label><input id="ownerBusRouteDuration" class="owner-input" type="number" min="0.5" step="0.1" placeholder="e.g. 4.5"></div>
+                                    <div class="owner-form-group"><label for="ownerBusRouteFrequency">Frequency</label><input id="ownerBusRouteFrequency" class="owner-input" type="text" placeholder="Daily / Mon, Wed, Fri" value="Daily"></div>
+                                    <div class="owner-form-group">
+                                        <label for="ownerBusRouteDepartureTime">Departure time</label>
+                                        <div class="owner-time-field">
+                                            <input id="ownerBusRouteDepartureTime" class="owner-input" type="time" required>
+                                        </div>
+                                    </div>
+                                    <div class="owner-form-group">
+                                        <label for="ownerBusRouteArrivalTime">Arrival time</label>
+                                        <div class="owner-time-field">
+                                            <input id="ownerBusRouteArrivalTime" class="owner-input" type="time" required>
+                                        </div>
+                                    </div>
+                                    <div class="owner-form-group full-width"><label for="ownerBusRouteDescription">Route notes</label><textarea id="ownerBusRouteDescription" class="owner-textarea" placeholder="Optional route notes or service details for this new route."></textarea></div>
+                                </div>
+                            </div>
+                            <div class="owner-form-group full-width"><label>Bus amenities</label><div class="owner-checkbox-grid" id="ownerBusAmenityChecklist"></div></div>
+                        </div>
+                        <div class="owner-button-row"><button class="owner-btn primary" type="submit" id="ownerBusSaveButton"><i class="fas fa-save"></i>Save bus</button><button class="owner-btn ghost" type="button" id="ownerBusResetButton">Reset form</button></div>
+                    </form>
+                    <datalist id="ownerBusRouteFromOptions"></datalist>
+                    <datalist id="ownerBusRouteToOptions"></datalist>
+                </article>
+
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Seat layout setup</h2><p class="owner-card-subtitle">Generate a standard layout from the bus capacity or inspect configured seats.</p></div></div>
+                    <div class="owner-form-grid"><div class="owner-form-group full-width"><label for="ownerSeatBuilderBus">Select bus</label><select id="ownerSeatBuilderBus" class="owner-select"><option value="">Choose bus</option></select></div></div>
+                    <div class="owner-button-row"><button class="owner-btn secondary" type="button" id="ownerGenerateSeatLayoutButton"><i class="fas fa-border-all"></i>Generate standard layout</button><button class="owner-btn ghost" type="button" id="ownerLoadSeatInventoryButton">Load current inventory</button><a class="owner-btn ghost" href="{% url 'owner_portal_page' 'safety' %}">Open safety setup</a></div>
+                    <div id="ownerSeatLayoutPreview" class="owner-seat-grid"><div class="owner-empty-state"><i class="fas fa-chair"></i>Select a bus to preview its seat inventory.</div></div>
+                </article>
+            </div>
+
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Fleet overview</h2><p class="owner-card-subtitle">All buses currently linked to your operator account.</p></div></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Bus</th><th>Route</th><th>Type</th><th>Seats</th><th>Charge / person</th><th>Amenities</th><th>Actions</th></tr></thead>
+                        <tbody id="ownerBusTableBody"><tr><td colspan="7" class="owner-loading-state">Loading buses...</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'routes' %}
+            <div class="owner-grid-2">
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Create route</h2><p class="owner-card-subtitle">Define source, destination, timings, distance, and fare for a route.</p></div></div>
+                    <form id="ownerRouteForm">
+                        <div class="owner-form-grid full">
+                            <div class="owner-form-group"><label for="ownerRouteSource">Source</label><input id="ownerRouteSource" class="owner-input" type="text" placeholder="Kochi" required></div>
+                            <div class="owner-form-group"><label for="ownerRouteDestination">Destination</label><input id="ownerRouteDestination" class="owner-input" type="text" placeholder="Coimbatore" required></div>
+                            <div class="owner-form-group"><label for="ownerRouteDistance">Distance (km)</label><input id="ownerRouteDistance" class="owner-input" type="number" min="1" step="0.1" required></div>
+                            <div class="owner-form-group"><label for="ownerRouteDuration">Duration (hours)</label><input id="ownerRouteDuration" class="owner-input" type="number" min="0.5" step="0.1" required></div>
+                            <div class="owner-form-group"><label for="ownerRouteBaseFare">Base fare</label><input id="ownerRouteBaseFare" class="owner-input" type="number" min="1" required></div>
+                            <div class="owner-form-group"><label for="ownerRouteFrequency">Frequency</label><input id="ownerRouteFrequency" class="owner-input" type="text" placeholder="Daily / Mon, Wed, Fri" value="Daily"></div>
+                            <div class="owner-form-group">
+                                <label for="ownerRouteDepartureTime">Departure time</label>
+                                <div class="owner-time-field">
+                                    <input id="ownerRouteDepartureTime" class="owner-input" type="time" required>
+                                </div>
+                            </div>
+                            <div class="owner-form-group">
+                                <label for="ownerRouteArrivalTime">Arrival time</label>
+                                <div class="owner-time-field">
+                                    <input id="ownerRouteArrivalTime" class="owner-input" type="time" required>
+                                </div>
+                            </div>
+                            <div class="owner-form-group full-width"><label for="ownerRouteDescription">Route notes</label><textarea id="ownerRouteDescription" class="owner-textarea" placeholder="Optional route notes, service class, and special travel instructions."></textarea></div>
+                        </div>
+                        <div class="owner-button-row"><button class="owner-btn primary" type="submit"><i class="fas fa-route"></i>Save route</button><button class="owner-btn ghost" type="reset">Reset</button></div>
+                    </form>
+                </article>
+
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Route planning tips</h2><p class="owner-card-subtitle">Keep routes precise so passengers see accurate search and stop results.</p></div></div>
+                    <div class="owner-insight-list">
+                        <div class="owner-insight-item"><strong>Match each route with an active bus.</strong><div class="owner-card-subtitle">Bus assignment improves visibility in public bus search and operator analytics.</div></div>
+                        <div class="owner-insight-item"><strong>Set realistic timings.</strong><div class="owner-card-subtitle">Route departure and arrival times help passengers compare buses before booking.</div></div>
+                        <div class="owner-insight-item"><strong>Keep fares aligned with demand.</strong><div class="owner-card-subtitle">Your AI pricing engine uses route context and occupancy to optimize the final fare.</div></div>
+                    </div>
+                </article>
+            </div>
+
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Configured routes</h2><p class="owner-card-subtitle">Routes currently active under your operator account.</p></div></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Route</th><th>Distance</th><th>Duration</th><th>Departure</th><th>Fare</th><th>Assigned buses</th></tr></thead>
+                        <tbody id="ownerRouteTableBody"><tr><td colspan="6" class="owner-loading-state">Loading routes...</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'add-stops' %}
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Add route stops</h2><p class="owner-card-subtitle">Select a bus and define all stops with expected reaching times.</p></div></div>
+                <div class="owner-form-grid">
+                    <div class="owner-form-group"><label for="ownerAddStopsBus">Bus</label><select id="ownerAddStopsBus" class="owner-select"><option value="">Select bus</option></select></div>
+                    <div class="owner-form-group"><label for="ownerAddStopsRoute">Route</label><select id="ownerAddStopsRoute" class="owner-select" disabled><option value="">Route auto-selected from bus</option></select></div>
+                </div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Stop</th><th>Expected reaching time</th><th>Distance from source</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="ownerAddStopsBody"><tr><td colspan="5" class="owner-empty-state">Select a bus to start adding stops.</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="owner-button-row"><button class="owner-btn ghost" type="button" id="ownerAddStopRowButton"><i class="fas fa-plus"></i>Add stop row</button><button class="owner-btn primary" type="button" id="ownerSaveStopsButton"><i class="fas fa-save"></i>Save stops</button></div>
+            </article>
+            {% elif owner_page_tab == 'stop-status' %}
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Live stop progress</h2><p class="owner-card-subtitle">Update stop progress while the bus is running so passengers receive location reminders.</p></div></div>
+                <div class="owner-form-grid">
+                    <div class="owner-form-group"><label for="ownerStopStatusBus">Bus</label><select id="ownerStopStatusBus" class="owner-select"><option value="">Select bus</option></select></div>
+                    <div class="owner-form-group"><label>Assigned route</label><div class="owner-input" id="ownerStopStatusRouteLabel">Select a bus to view its route progress.</div></div>
+                </div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Stop</th><th>Expected time</th><th>Current status</th><th>Update action</th></tr></thead>
+                        <tbody id="ownerStopStatusBody"><tr><td colspan="4" class="owner-empty-state">Select a bus to update stop status.</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'bookings' %}
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Booking management</h2><p class="owner-card-subtitle">Monitor confirmed, pending, and cancelled bookings across active trips.</p></div><div class="owner-inline-actions"><select id="ownerBookingsStatusFilter" class="owner-select"><option value="all">All statuses</option><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></div></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Passenger</th><th>Route</th><th>Travel date</th><th>Seat(s)</th><th>Fare</th><th>Booking</th></tr></thead>
+                        <tbody id="ownerBookingsBody"><tr><td colspan="6" class="owner-loading-state">Loading bookings...</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'upcoming-trips' %}
+            <div class="owner-stats-grid">
+                <article class="owner-stat-card"><div class="owner-stat-icon"><i class="fas fa-road"></i></div><div class="owner-stat-content"><strong id="ownerUpcomingTripsCount">0</strong><span>Upcoming departures</span></div></article>
+                <article class="owner-stat-card info"><div class="owner-stat-icon"><i class="fas fa-chair"></i></div><div class="owner-stat-content"><strong id="ownerUpcomingAverageOccupancy">0%</strong><span>Average occupancy</span></div></article>
+                <article class="owner-stat-card warning"><div class="owner-stat-icon"><i class="fas fa-bolt"></i></div><div class="owner-stat-content"><strong id="ownerUpcomingHighDemandCount">0</strong><span>High-demand trips</span></div></article>
+            </div>
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Upcoming trips</h2><p class="owner-card-subtitle">Future departures with live occupancy, amenities, and AI demand signals.</p></div></div>
+                <div id="ownerUpcomingTripsGrid" class="owner-trip-grid"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading upcoming trips...</div></div>
+            </article>
+            {% elif owner_page_tab == 'booking-history' %}
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Booking history</h2><p class="owner-card-subtitle">Review past trips, passenger details, cancellations, and revenue per booking.</p></div></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Booking ref</th><th>Passenger</th><th>Route</th><th>Travel date</th><th>Status</th><th>Revenue</th></tr></thead>
+                        <tbody id="ownerBookingHistoryBody"><tr><td colspan="6" class="owner-loading-state">Loading booking history...</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'revenue' %}
+            <div class="owner-stats-grid">
+                <article class="owner-stat-card success"><div class="owner-stat-icon"><i class="fas fa-sun"></i></div><div class="owner-stat-content"><strong id="ownerRevenueDaily">INR 0</strong><span>Daily income</span></div></article>
+                <article class="owner-stat-card info"><div class="owner-stat-icon"><i class="fas fa-calendar-week"></i></div><div class="owner-stat-content"><strong id="ownerRevenueWeekly">INR 0</strong><span>Weekly income</span></div></article>
+                <article class="owner-stat-card"><div class="owner-stat-icon"><i class="fas fa-calendar-days"></i></div><div class="owner-stat-content"><strong id="ownerRevenueMonthly">INR 0</strong><span>Monthly income</span></div></article>
+            </div>
+            <div class="owner-grid-2">
+                <article class="owner-card owner-chart-card">
+                    <div class="owner-card-header"><div><h2>Route-wise revenue</h2><p class="owner-card-subtitle">Compare generated revenue across your best-performing routes.</p></div></div>
+                    <canvas id="ownerRevenueRouteChart" height="320"></canvas>
+                </article>
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Revenue insights</h2><p class="owner-card-subtitle">Performance highlights from confirmed bookings and AI pricing impact.</p></div></div>
+                    <div id="ownerRevenueInsights" class="owner-insight-list"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading insights...</div></div>
+                </article>
+            </div>
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Revenue by route</h2><p class="owner-card-subtitle">Detailed route-level revenue derived from confirmed bookings.</p></div></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Route</th><th>Trips/bookings</th><th>Base fare total</th><th>Optimized revenue</th><th>Lift</th></tr></thead>
+                        <tbody id="ownerRevenueRoutesBody"><tr><td colspan="5" class="owner-loading-state">Loading route revenue...</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'demand-forecast' %}
+            <div class="owner-note">Demand forecast uses the trained demand model with real route data and travel-date signals. Use it to prepare extra buses on high-demand days.</div>
+            <div class="owner-grid-2">
+                <article class="owner-card owner-chart-card">
+                    <div class="owner-card-header"><div><h2>Demand forecast curve</h2><p class="owner-card-subtitle">Upcoming route demand across the next seven days.</p></div></div>
+                    <canvas id="ownerDemandForecastChart" height="120"></canvas>
+                </article>
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Operator recommendations</h2><p class="owner-card-subtitle">Suggested actions based on forecasted demand peaks.</p></div></div>
+                    <div id="ownerDemandForecastSuggestions" class="owner-insight-list"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading forecast insights...</div></div>
+                </article>
+            </div>
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Route forecast details</h2><p class="owner-card-subtitle">Peak travel dates, AI demand levels, and extra-bus suggestions.</p></div></div>
+                <div id="ownerDemandForecastCards" class="owner-forecast-grid"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading route forecasts...</div></div>
+            </article>
+            {% elif owner_page_tab == 'bus-features' %}
+            <div class="owner-grid-2">
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Manage amenities</h2><p class="owner-card-subtitle">Update onboard services shown on bus search and bus detail pages.</p></div></div>
+                    <div class="owner-form-grid">
+                        <div class="owner-form-group full-width"><label for="ownerAmenitiesBus">Select bus</label><select id="ownerAmenitiesBus" class="owner-select"><option value="">Select bus</option></select></div>
+                        <div class="owner-form-group full-width"><label>Available features</label><div class="owner-checkbox-grid" id="ownerAmenitiesChecklist"></div></div>
+                    </div>
+                    <div class="owner-button-row"><button class="owner-btn primary" type="button" id="ownerAmenitiesSaveButton"><i class="fas fa-save"></i>Save amenities</button></div>
+                </article>
+                <article class="owner-card">
+                    <div class="owner-card-header"><div><h2>Current amenities</h2><p class="owner-card-subtitle">Preview how bus services are configured for passengers.</p></div></div>
+                    <div id="ownerAmenitiesCurrentList" class="owner-insight-list"><div class="owner-empty-state"><i class="fas fa-star"></i>Select a bus to review its onboard services.</div></div>
+                </article>
+            </div>
+            {% elif owner_page_tab == 'safety' %}
+            <div class="owner-note alt">Safety management lets you configure women priority seating and review pink-seat availability for each bus. When women passengers book, these seats are highlighted on the passenger side.</div>
+            <div class="owner-stats-grid">
+                <article class="owner-stat-card"><div class="owner-stat-icon"><i class="fas fa-chair"></i></div><div class="owner-stat-content"><strong id="ownerSafetyConfiguredSeats">0</strong><span>Configured seats</span></div></article>
+                <article class="owner-stat-card warning"><div class="owner-stat-icon"><i class="fas fa-person-dress"></i></div><div class="owner-stat-content"><strong id="ownerSafetyPinkSeatCount">0</strong><span>Pink seats</span></div></article>
+                <article class="owner-stat-card info"><div class="owner-stat-icon"><i class="fas fa-border-all"></i></div><div class="owner-stat-content"><strong id="ownerSafetyLadiesOnlyCount">0</strong><span>Ladies-only seats</span></div></article>
+            </div>
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Women priority seat allocation</h2><p class="owner-card-subtitle">Select a bus, review its seat map, and mark seats as pink / ladies priority.</p></div></div>
+                <div class="owner-form-grid"><div class="owner-form-group full-width"><label for="ownerSafetyBus">Bus</label><select id="ownerSafetyBus" class="owner-select"><option value="">Select bus</option></select></div></div>
+                <div class="owner-button-row"><button class="owner-btn primary" type="button" id="ownerSafetySaveButton"><i class="fas fa-save"></i>Save safety layout</button><button class="owner-btn ghost" type="button" id="ownerSafetyMarkFrontRowsButton">Mark first row as pink</button></div>
+                <div class="owner-table-wrap">
+                    <table class="owner-table">
+                        <thead><tr><th>Seat</th><th>Row / Column</th><th>Window</th><th>Pink seat</th><th>Ladies-only type</th></tr></thead>
+                        <tbody id="ownerSafetySeatTableBody"><tr><td colspan="5" class="owner-empty-state">Select a bus to configure women priority seating.</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            {% elif owner_page_tab == 'notifications' %}
+            <article class="owner-card">
+                <div class="owner-card-header"><div><h2>Operator notifications</h2><p class="owner-card-subtitle">Booking changes, demand alerts, pricing changes, and trip reminders for your operator account.</p></div><button class="owner-btn ghost" type="button" id="ownerMarkAllNotificationsButton">Mark all read</button></div>
+                <div id="ownerNotificationsList" class="owner-notification-list"><div class="owner-loading-state"><i class="fas fa-spinner fa-spin"></i>Loading notifications...</div></div>
+            </article>
+            {% endif %}
+        </section>
+    </main>
+    <script>
+        window.ownerPortalConfig = {
+            initialTab: "{{ owner_page_tab|escapejs }}",
+            routes: {
+                dashboard: "{% url 'owner_dashboard' %}",
+                buses: "{% url 'owner_portal_page' 'buses' %}",
+                routes: "{% url 'owner_portal_page' 'routes' %}",
+                addStops: "{% url 'owner_portal_page' 'add-stops' %}",
+                stopStatus: "{% url 'owner_portal_page' 'stop-status' %}",
+                bookings: "{% url 'owner_portal_page' 'bookings' %}",
+                upcomingTrips: "{% url 'owner_portal_page' 'upcoming-trips' %}",
+                bookingHistory: "{% url 'owner_portal_page' 'booking-history' %}",
+                revenue: "{% url 'owner_portal_page' 'revenue' %}",
+                demandForecast: "{% url 'owner_portal_page' 'demand-forecast' %}",
+                busFeatures: "{% url 'owner_portal_page' 'bus-features' %}",
+                safety: "{% url 'owner_portal_page' 'safety' %}",
+                notifications: "{% url 'owner_portal_page' 'notifications' %}"
+            }
+        };
+    </script>
+    <script src="{% static 'js/api.js' %}?v=20260322e"></script>
+    <script src="{% static 'js/auth-helper.js' %}?v=20260322e"></script>
+    <script src="{% static 'js/bus-owner-dashboard.js' %}?v=20260322e"></script>
+</body>
+</html>

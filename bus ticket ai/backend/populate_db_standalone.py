@@ -1,0 +1,137 @@
+import os
+import django
+from datetime import timedelta, date
+from random import randint, choice
+
+# Setup Django environment
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bus_ticket_ai.settings')
+django.setup()
+
+from core.models import BusAgency, Route, Bus, BusSchedule
+from django.utils import timezone
+
+def populate():
+    print('Starting data population...')
+
+    # Create Bus Agencies
+    agencies = [
+        {'name': 'SmartBus Travels', 'email': 'smartbus@example.com', 'rating': 4.5},
+        {'name': 'SRS Travels', 'email': 'srs@example.com', 'rating': 4.2},
+        {'name': 'VRL Logistics', 'email': 'vrl@example.com', 'rating': 4.0},
+        {'name': 'Orange Tours', 'email': 'orange@example.com', 'rating': 4.3},
+        {'name': 'KPN Travels', 'email': 'kpn@example.com', 'rating': 3.8},
+    ]
+
+    created_agencies = []
+    for agency_data in agencies:
+        agency, created = BusAgency.objects.get_or_create(
+            name=agency_data['name'],
+            defaults={
+                'contact_email': agency_data['email'],
+                'contact_phone': '9876543210',
+                'address': 'Bangalore',
+                'rating': agency_data['rating']
+            }
+        )
+        created_agencies.append(agency)
+        if created:
+            print(f"Created agency: {agency.name}")
+
+    # Create Routes
+    routes_data = [
+        {'source': 'Chennai', 'destination': 'Bangalore', 'distance': 350, 'duration': 6.5, 'base_fare': 600},
+        {'source': 'Bangalore', 'destination': 'Chennai', 'distance': 350, 'duration': 6.5, 'base_fare': 600},
+        {'source': 'Hyderabad', 'destination': 'Bangalore', 'distance': 570, 'duration': 9.0, 'base_fare': 800},
+        {'source': 'Bangalore', 'destination': 'Hyderabad', 'distance': 570, 'duration': 9.0, 'base_fare': 800},
+        {'source': 'Mumbai', 'destination': 'Pune', 'distance': 150, 'duration': 3.0, 'base_fare': 300},
+        {'source': 'Pune', 'destination': 'Mumbai', 'distance': 150, 'duration': 3.0, 'base_fare': 300},
+    ]
+
+    created_routes = []
+    for route_data in routes_data:
+        route, created = Route.objects.get_or_create(
+            source=route_data['source'],
+            destination=route_data['destination'],
+            defaults={
+                'distance_km': route_data['distance'],
+                'estimated_duration_hours': route_data['duration'],
+                'base_fare': route_data['base_fare']
+            }
+        )
+        created_routes.append(route)
+        if created:
+            print(f"Created route: {route}")
+
+    # Create Buses
+    bus_types = [
+        ('ac_sleeper', 'AC Sleeper', 30),
+        ('non_ac_seater', 'Non-AC Seater', 50),
+        ('ac_seater', 'AC Seater', 45),
+        ('volvo', 'Volvo', 40),
+        ('luxury', 'Luxury', 36)
+    ]
+
+    for i in range(20):  # Create 20 random buses
+        agency = choice(created_agencies)
+        route = choice(created_routes)
+        bus_type_code, bus_type_label, seats = choice(bus_types)
+        
+        bus, created = Bus.objects.get_or_create(
+            bus_number=f"{agency.name[:3].upper()}-{randint(1000, 9999)}",
+            defaults={
+                'agency': agency,
+                'route': route,
+                'bus_type': bus_type_code,
+                'total_seats': seats,
+                'comfort_level': randint(3, 5),
+                'amenities': ['wifi', 'charging', 'water', 'blanket']
+            }
+        )
+        
+        if created:
+            print(f"Created bus: {bus}")
+
+        # Create Schedules
+        today = timezone.now().date()
+        target_date = date(2026, 3, 20) # Specific request date
+        dates_to_populate = [today + timedelta(days=i) for i in range(7)]
+        dates_to_populate.append(target_date)
+
+        for travel_date in dates_to_populate:
+            # Random departure time
+            hour = randint(6, 22)
+            minute = choice([0, 15, 30, 45])
+                
+            # Create timezone aware datetime
+            departure_time = timezone.make_aware(
+                timezone.datetime.combine(travel_date, timezone.datetime.min.time()) + timedelta(hours=hour, minutes=minute)
+            )
+                
+            arrival_time = departure_time + timedelta(hours=float(bus.route.estimated_duration_hours))
+                
+            price_variation = randint(-50, 100)
+            final_base_price = float(bus.route.base_fare) + price_variation
+                
+            schedule, created = BusSchedule.objects.get_or_create(
+                bus=bus,
+                # Simple way to avoid duplicate schedules for same bus at same rough time if re-running
+                departure_time__year=departure_time.year,
+                departure_time__month=departure_time.month,
+                departure_time__day=departure_time.day,
+                departure_time__hour=departure_time.hour,
+                defaults={
+                    'departure_time': departure_time,
+                    'arrival_time': arrival_time,
+                    'available_seats': randint(5, bus.total_seats),
+                    'base_price': final_base_price,
+                    'is_active': True
+                }
+            )
+            
+            if created:
+                print(f"Created schedule for {bus} on {travel_date}")
+
+    print('Data population complete!')
+
+if __name__ == '__main__':
+    populate()

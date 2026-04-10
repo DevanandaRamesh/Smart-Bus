@@ -1,0 +1,1068 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Seat Selection | AI Bus Booking</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/modern-dashboard.css' %}?v=20260324b">
+    <script src="{% static 'js/api.js' %}?v=20260402e"></script>
+    <script src="{% static 'js/modern-dashboard.js' %}?v=20260402e"></script>
+    <style>
+        :root {
+            --primary-blue: #0A1F44;
+            --accent-orange: #FF6B00;
+            --success-green: #2ECC71;
+            --danger-red: #E74C3C;
+            --neutral-grey: #F5F7FA;
+            --text-dark: #1A202C;
+            --text-muted: #718096;
+            --border-color: #E2E8F0;
+            --gold: #FFD700;
+        }
+
+        body {
+            background-color: var(--neutral-grey);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* 1. Top Navbar Overrides */
+        .top-navbar {
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 24px;
+        }
+
+        /* 2. Bus Summary Card */
+        .bus-summary-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .bus-summary-media {
+            flex: 0 0 220px;
+        }
+
+        .bus-image {
+            width: 100%;
+            max-width: 220px;
+            height: 136px;
+            object-fit: cover;
+            border-radius: 18px;
+            box-shadow: 0 16px 30px rgba(10, 31, 68, 0.12);
+            background: linear-gradient(135deg, rgba(10, 31, 68, 0.08), rgba(216, 78, 85, 0.08));
+        }
+
+        .bus-summary-info {
+            flex: 1;
+        }
+
+        .bus-summary-info h1 {
+            font-size: 22px;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+        }
+
+        .bus-badge {
+            background: var(--neutral-grey);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 12px;
+            vertical-align: middle;
+        }
+
+        .bus-summary-route {
+            font-size: 16px;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .bus-summary-stats {
+            display: flex;
+            gap: 24px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .occupancy-bar-container {
+            width: 150px;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .occupancy-bar {
+            height: 100%;
+            background: var(--primary-blue);
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        .demand-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .demand-low {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success-green);
+        }
+
+        .demand-med {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--accent-orange);
+        }
+
+        .demand-high {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-red);
+        }
+
+        /* Main Grid */
+        .selection-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+
+        .trip-details-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .detail-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .detail-card h3 {
+            color: var(--primary-blue);
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .route-stop-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .route-stop-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            padding: 14px 16px;
+            background: #F8FAFC;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .route-stop-item strong {
+            display: block;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .route-stop-item p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .route-stop-time {
+            font-weight: 700;
+            color: var(--primary-blue);
+            white-space: nowrap;
+        }
+
+        .route-stop-empty {
+            padding: 16px;
+            border-radius: 12px;
+            background: #F8FAFC;
+            color: var(--text-muted);
+            border: 1px dashed var(--border-color);
+        }
+
+        .service-tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .service-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(10, 31, 68, 0.06);
+            color: var(--primary-blue);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .women-priority-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(236, 72, 153, 0.08);
+            border: 1px solid rgba(236, 72, 153, 0.16);
+            color: #9D174D;
+        }
+
+        .inventory-summary {
+            margin-top: 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 3. Seat Map Section */
+        .seat-map-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .driver-icon {
+            align-self: flex-end;
+            margin-right: 50px;
+            margin-bottom: 24px;
+            font-size: 24px;
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: 50px 50px 50px 50px 50px;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .seat {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .seat.available {
+            border-color: var(--success-green);
+            color: var(--success-green);
+        }
+
+        .seat.available:hover {
+            transform: scale(1.1);
+            background: rgba(46, 204, 113, 0.1);
+            z-index: 10;
+        }
+
+        .seat.selected {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(10, 31, 68, 0.3);
+            z-index: 10;
+        }
+
+        .seat.booked {
+            background: #E2E8F0;
+            color: #A0AEC0;
+            border-color: #CBD5E0;
+            cursor: not-allowed;
+        }
+
+        .seat.premium.available {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .seat-aisle {
+            width: 50px;
+        }
+
+        /* Custom Tooltip - shows ABOVE the seat */
+        .seat[data-tooltip] {
+            overflow: visible;
+        }
+        .seat[data-tooltip]::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-blue);
+            color: white;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            max-width: 220px;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.4;
+        }
+        /* Downward arrow */
+        .seat[data-tooltip]::after {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--primary-blue);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .seat[data-tooltip]:hover::before,
+        .seat[data-tooltip]:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        /* Pink seat toast notification */
+        #seat-toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #fff;
+            border: 2px solid #ec4899;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #9D174D;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.25);
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+            max-width: 360px;
+            text-align: center;
+        }
+        #seat-toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .seat-legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        /* 6. Smart Alerts */
+        .ai-alert-box {
+            background: rgba(255, 107, 0, 0.1);
+            border-left: 4px solid var(--accent-orange);
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-alert-box i {
+            color: var(--accent-orange);
+            font-size: 20px;
+            margin-top: 2px;
+        }
+
+        .ai-alert-box.alert-success {
+            background: rgba(46, 204, 113, 0.1);
+            border-left-color: var(--success-green);
+        }
+
+        .ai-alert-box.alert-success i {
+            color: var(--success-green);
+        }
+
+        .ai-alert-box.alert-danger {
+            background: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger-red);
+        }
+
+        .ai-alert-box.alert-danger i {
+            color: var(--danger-red);
+        }
+
+        .guest-booking-banner {
+            display: none;
+            background: rgba(10, 31, 68, 0.08);
+            border-left: 4px solid var(--primary-blue);
+            padding: 16px;
+            border-radius: 10px;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .guest-booking-banner i {
+            color: var(--primary-blue);
+            font-size: 18px;
+            margin-top: 2px;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* 4. AI Price Panel & 5. Demand Meter */
+        .price-panel {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-ml-badge {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(10, 31, 68, 0.1);
+            color: var(--primary-blue);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .price-panel h3 {
+            margin-bottom: 24px;
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+
+        /* Gauge */
+        .demand-gauge-container {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .gauge-wrapper {
+            position: relative;
+            width: 160px;
+            height: 80px;
+            margin: 0 auto 10px;
+            overflow: hidden;
+        }
+
+        .gauge-background {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: conic-gradient(from 270deg, var(--success-green) 0% 120deg, var(--accent-orange) 120deg 240deg, var(--danger-red) 240deg 360deg);
+            border: 20px solid transparent;
+            mask: radial-gradient(transparent 50%, black 50%);
+            -webkit-mask: radial-gradient(transparent 50%, black 50%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-45deg);
+            /* start at bottom left */
+        }
+
+        .gauge-needle {
+            width: 4px;
+            height: 70px;
+            background: var(--primary-blue);
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: rotate(-90deg);
+            /* -90 is 0%, 90 is 100% */
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 4px 4px 0 0;
+        }
+
+        .gauge-needle::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: -4px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+        }
+
+        .gauge-label {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary-blue);
+            margin-bottom: 4px;
+        }
+
+        .gauge-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Price Breakdown */
+        .selected-seats-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .price-row span:last-child {
+            font-weight: 600;
+        }
+
+        .price-row.discount-row {
+            color: var(--success-green);
+        }
+
+        .price-row.demand-row {
+            color: var(--accent-orange);
+        }
+
+        .total-row {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-color);
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 8. Toggles & Checkout Section */
+        .checkout-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+        }
+
+        .option-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-toggle:hover {
+            border-color: var(--primary-blue);
+            background: rgba(10, 31, 68, 0.02);
+        }
+
+        .option-toggle.active {
+            border-color: var(--primary-blue);
+            background: rgba(10, 31, 68, 0.05);
+        }
+
+        .toggle-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--primary-blue);
+        }
+
+        .toggle-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            transition: all 0.2s;
+        }
+
+        .option-toggle.active .custom-checkbox {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-proceed {
+            width: 100%;
+            height: 54px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #0A1F44 0%, #1A3E7A 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-proceed:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10, 31, 68, 0.2);
+        }
+
+        .btn-proceed:disabled {
+            background: #CBD5E0;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 7. Passenger Details Section */
+        .passenger-form-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-top: 24px;
+            display: none;
+        }
+
+        .passenger-form-card h3 {
+            font-size: 18px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        @media (max-width: 992px) {
+            .trip-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .selection-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bus-summary-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .bus-summary-media {
+                width: 100%;
+            }
+
+            .bus-image {
+                max-width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item active">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- 1. Top Navbar -->
+            <header class="top-navbar">
+                <h2 style="font-size: 20px;">Review & Book</h2>
+                <div class="nav-actions">
+                    <div class="notification-bell">
+                        <i class="far fa-bell"></i>
+                    </div>
+                    <div class="user-profile-dropdown" onclick="location.href='profile.html'">
+                        <img src="https://ui-avatars.com/api/?name=User&background=0A1F44&color=fff" alt="User Avatar"
+                            class="profile-img">
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="page-container">
+
+                    <!-- 2. Bus Info Summary -->
+                    <div class="bus-summary-card">
+                        <div class="bus-summary-media">
+                            <img id="bus-image" class="bus-image" alt="Bus illustration">
+                        </div>
+                        <div class="bus-summary-info">
+                            <h1>
+                                <span id="bus-name-display">Loading Bus Details...</span>
+                                <span class="bus-badge" id="bus-type">A/C Sleeper</span>
+                            </h1>
+                            <div class="bus-summary-route">
+                                <span id="route-source">Origin</span>
+                                <i class="fas fa-arrow-right" style="color: var(--text-muted);"></i>
+                                <span id="route-dest">Destination</span>
+                            </div>
+                            <div class="bus-summary-stats">
+                                <span><i class="far fa-calendar-alt"></i> <span id="route-date">--</span></span>
+                                <span><i class="far fa-clock"></i> <span id="route-time">--</span></span>
+                                <span><i class="fas fa-chair"></i> <span id="seat-availability">-</span> Seats
+                                    Left</span>
+                                <div style="display: flex; flex-direction: column; justify-content: center;">
+                                    <span><i class="fas fa-users"></i> <span id="occupancy-rate">--%</span> Full</span>
+                                    <div class="occupancy-bar-container">
+                                        <div class="occupancy-bar" id="occupancy-bar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-outline" id="save-route-button">Save Route</button>
+                                <span id="save-route-status" style="display: flex; align-items: center; color: var(--text-muted); font-size: 13px;"></span>
+                                <span id="favorite-bus-status" style="display: flex; align-items: center; color: var(--text-muted); font-size: 13px;"></span>
+                            </div>
+                        </div>
+                        <div class="demand-badge" id="demand-badge">
+                            <i class="fas fa-fire"></i> Calculating...
+                        </div>
+                    </div>
+
+                    <div class="trip-details-grid">
+                        <section class="detail-card">
+                            <h3>Route Stops & Reaching Time</h3>
+                            <div class="route-stop-list" id="route-stop-list">
+                                <div class="route-stop-empty">Loading route stops...</div>
+                            </div>
+                        </section>
+
+                        <section class="detail-card">
+                            <h3>Services & Women Priority</h3>
+                            <div class="service-tag-list" id="service-tag-list"></div>
+                            <div class="inventory-summary" id="inventory-summary">
+                                Loading onboard services...
+                            </div>
+                            <div class="women-priority-box" id="women-priority-box">
+                                Loading women seat priority information...
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="selection-grid">
+
+                        <div class="left-panel">
+                            <!-- 3. Seat Layout Section -->
+                            <div class="seat-map-section">
+                                <div class="driver-icon" title="Driver">
+                                    <i class="fas fa-steering-wheel"></i>
+                                </div>
+
+                                <div class="seat-grid" id="seat-grid">
+                                    <!-- Seats will be rendered via JS -->
+                                </div>
+
+                                <div class="seat-legend">
+                                    <div class="legend-item">
+                                        <div class="seat available" style="width: 24px; height: 24px;"></div> Available
+                                    </div>
+                                                                        <div class="legend-item"><div class="seat booked" style="width: 24px; height: 24px;"></div> Booked</div>
+                                    <div class="legend-item">
+                                        <div class="seat selected" style="width: 24px; height: 24px;"></div> Selected
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- 7. Passenger Details Section -->
+                            <div class="passenger-form-card" id="passenger-details-section">
+                                <h3>Passenger Details</h3>
+                                <div id="passenger-forms-container">
+                                    <!-- Dynamic fields inserted here -->
+                                </div>
+                                <h3 style="margin-top: 24px;">Contact Information</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Email Address</label>
+                                        <input type="email" id="p-contact-email" placeholder="Email for ticket info">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone Number</label>
+                                        <input type="tel" id="p-contact-phone" placeholder="Mobile number">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel -->
+                        <div class="right-panel">
+                            <div class="guest-booking-banner" id="guest-booking-banner">
+                                <i class="fas fa-user-lock"></i>
+                                <div>
+                                    <strong>Login required only for booking</strong>
+                                    <p style="margin-top: 6px; color: var(--text-muted);">You can review seat availability and route details here. We will send you to login only when you continue with booking.</p>
+                                </div>
+                            </div>
+
+                            <!-- 6. Smart Alert Section -->
+                            <div class="ai-alert-box" id="ai-alert-box">
+                                <i class="fas fa-magic"></i>
+                                <div>
+                                    <h4 style="margin-bottom: 4px; font-size: 14px; color: inherit;">Smart Alert</h4>
+                                    <p style="font-size: 13px; color: var(--text-dark);" id="ai-alert-message">Analyzing
+                                        pricing and demand trends...</p>
+                                </div>
+                            </div>
+
+                            <!-- 4. AI Price Panel -->
+                            <div class="price-panel">
+                                <h3>Dynamic Price Breakdown</h3>
+                                <div class="ai-ml-badge"><i class="fas fa-robot"></i> AI Priced</div>
+
+                                <!-- 5. AI Demand Meter -->
+                                <div class="demand-gauge-container">
+                                    <div class="gauge-wrapper">
+                                        <div class="gauge-background"></div>
+                                        <div class="gauge-needle" id="gauge-needle"></div>
+                                    </div>
+                                    <div class="gauge-label" id="gauge-label">Moderate Demand</div>
+                                    <div class="gauge-subtext" id="gauge-subtext">Predicted occupancy: 82% before
+                                        departure</div>
+                                </div>
+
+                                <div class="selected-seats-text">
+                                    Selected Seats: <strong id="selected-seats-list"
+                                        style="color: var(--primary-blue);">None</strong>
+                                </div>
+
+                                <div class="pricing-label-row" id="pricing-explanation-labels"></div>
+
+                                <div id="price-breakdown-container">
+                                    <div class="price-row">
+                                        <span>Base Fare</span>
+                                        <span id="pb-base">₹ 0</span>
+                                    </div>
+                                    <div class="price-row demand-row">
+                                        <span>Demand Adjustment</span>
+                                        <span id="pb-demand">+ ₹ 0</span>
+                                    </div>
+                                    <div class="price-row" id="premium-seat-row"
+                                        style="display:none; color: var(--gold);">
+                                        <span>Premium Seat Extra</span>
+                                        <span id="pb-premium-seat">+ ₹ 0</span>
+                                    </div>
+                                </div>
+
+                                <div class="price-row discount-row" id="discount-row"
+                                    style="display: none; margin-top: 12px;">
+                                    <span>Total Savings</span>
+                                    <span id="pb-savings">- ₹ 0</span>
+                                </div>
+
+                                <div class="total-row">
+                                    <span>Final Total</span>
+                                    <span id="pb-total">₹ 0</span>
+                                </div>
+                            </div>
+
+                            <!-- 8. Checkout Card -->
+                            <div class="checkout-card">
+                                <h3 style="font-size: 16px; margin-bottom: 16px; color: var(--primary-blue);">Offers &
+                                    Checkout</h3>
+
+                                <div class="option-toggle" id="loyalty-toggle" onclick="toggleOption('loyalty')">
+                                    <div class="toggle-info">
+                                        <h4>Apply Loyalty Points</h4>
+                                        <p>Use 150 points for ₹50 discount</p>
+                                    </div>
+                                    <div class="custom-checkbox"><i class="fas fa-check"></i></div>
+                                </div>
+
+                                <div class="option-toggle" id="premium-toggle" onclick="toggleOption('premium')">
+                                    <div class="toggle-info">
+                                        <h4>Premium Discount</h4>
+                                        <p>10% off for Premium Members</p>
+                                    </div>
+                                    <div class="custom-checkbox"><i class="fas fa-check"></i></div>
+                                </div>
+
+                                <button class="btn-proceed" id="btn-proceed" disabled
+                                    onclick="togglePassengerDetails()">
+                                    Confirm Seats <i class="fas fa-check-circle"></i>
+                                </button>
+
+                                <button class="btn-proceed" id="btn-pay" style="display: none;"
+                                    type="button" onclick="proceedToPayment()">
+                                    Proceed to Payment <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>
+

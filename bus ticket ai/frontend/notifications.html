@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Notifications | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <script src="static/js/api.js"></script>
+    <script src="static/js/modern-dashboard.js"></script>
+    <style>
+        .notif-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .notif-card {
+            background: var(--surface-white);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-columns: 48px 1fr 150px;
+            gap: 20px;
+            align-items: flex-start;
+            border-left: 4px solid transparent;
+            transition: var(--transition);
+        }
+
+        .notif-card.unread {
+            border-left-color: var(--primary-blue);
+            background: rgba(26, 62, 122, 0.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notif-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .icon-price {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success-green);
+        }
+
+        .icon-booking {
+            background: rgba(26, 62, 122, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .icon-system {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-orange);
+        }
+
+        .notif-content h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: var(--primary-dark);
+        }
+
+        .notif-content p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .notif-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: block;
+        }
+
+        .notif-actions {
+            text-align: right;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+                <a href="my-bookings.html" class="nav-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a href="loyalty.html" class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Loyalty Points</span>
+                </a>
+                <a href="membership.html" class="nav-item">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Membership</span>
+                </a>
+                <a href="notifications.html" class="nav-item active">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="login.html" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <h2 style="font-size: 20px;">Notification Center</h2>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="notif-container" id="notificationsContainer">
+                    <div class="notif-card unread">
+                        <div class="notif-icon icon-price"><i class="fas fa-chart-line"></i></div>
+                        <div class="notif-content">
+                            <h4>Price Alert: Mumbai → Pune</h4>
+                            <p>Good news! Our AI predicted a price drop for your daily route. Tickets are now available
+                                at ₹ 420 (previously ₹ 510).</p>
+                            <span class="notif-time">Today, 10:45 AM</span>
+                        </div>
+                        <div class="notif-actions">
+                            <div class="action-btn">Mark as Read</div>
+                            <div class="action-btn" onclick="location.href='search.html'">Book Now</div>
+                        </div>
+                    </div>
+
+                    <div class="notif-card">
+                        <div class="notif-icon icon-booking"><i class="fas fa-check-circle"></i></div>
+                        <div class="notif-content">
+                            <h4>Booking Confirmed!</h4>
+                            <p>Your booking #AI-BT7821 for Pune trip has been confirmed. Seat 12A is reserved for you.
+                            </p>
+                            <span class="notif-time">Yesterday, 04:30 PM</span>
+                        </div>
+                        <div class="notif-actions">
+                            <div class="action-btn"><i class="fas fa-trash-alt"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

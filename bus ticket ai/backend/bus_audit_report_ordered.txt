@@ -1,0 +1,86 @@
+Latest 20 Buses Added (Ordered Schedules):
+Number: kl-58-j -0856, Route: Bangalore to Kolkata
+  Route Dept: 08:00:00
+  Future Schedules: 0
+
+Number: KL  - 09 B624 - 14, Route: Kochi to Kozhikode
+  Route Dept: 02:13:00
+  Future Schedules: 92
+  Next 3: ['2026-03-25 20:43:00+00:00', '2026-03-25 20:43:00+00:00', '2026-03-25 20:43:00+00:00']
+
+Number: KL-23- 007 -B3, Route: Kochi to Bangalore
+  Route Dept: 16:00:00
+  Future Schedules: 38
+  Next 3: ['2026-03-27 10:30:00+00:00', '2026-03-30 10:30:00+00:00', '2026-04-01 10:30:00+00:00']
+
+Number: Kl 9812ty56, Route: Kochi to Kollam
+  Route Dept: 09:23:00
+  Future Schedules: 90
+  Next 3: ['2026-03-26 03:53:00+00:00', '2026-03-27 03:53:00+00:00', '2026-03-28 03:53:00+00:00']
+
+Number: KL - 09- 89BY76, Route: Kochi to Kollam
+  Route Dept: 04:04:00
+  Future Schedules: 92
+  Next 3: ['2026-03-25 22:34:00+00:00', '2026-03-25 22:34:00+00:00', '2026-03-25 22:34:00+00:00']
+
+Number: kl58j0856, Route: Kochi to Kozhikode
+  Route Dept: 06:00:00
+  Future Schedules: 90
+  Next 3: ['2026-03-26 00:30:00+00:00', '2026-03-27 00:30:00+00:00', '2026-03-28 00:30:00+00:00']
+
+Number: EXP-6539, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-4311, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-8515, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-9471, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-2820, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-6091, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-7573, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-2696, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-5704, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-7676, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-3871, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-8126, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-5500, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+
+Number: EXP-5908, Route: Bangalore to Chennai
+  Route Dept: None
+  Future Schedules: 0
+

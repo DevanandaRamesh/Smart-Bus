@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Management | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="/static/js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar (Same as dashboard) -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item active">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>Bus Management</h1>
+                <p>Add, edit, and configure your fleet.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn" onclick="showAddBusModal()"
+                    style="padding: 12px 24px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    <i class="fas fa-plus me-2"></i> Add New Bus
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-card">
+            <div class="admin-table-container">
+                <table class="admin-table" id="busTable">
+                    <thead>
+                        <tr>
+                            <th>Bus ID</th>
+                            <th>Number</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Route</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#BUS-101</td>
+                            <td><strong>MH-12-AB-1234</strong></td>
+                            <td>AC Sleeper (Volvo)</td>
+                            <td>36 Seats</td>
+                            <td>Mumbai → Pune</td>
+                            <td><span class="status-pill success">Active</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-text-sub); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-th"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-danger); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Bus Modal -->
+        <div id="addBusModal"
+            style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+            <div style="background: white; padding: 32px; border-radius: 16px; width: 90%; max-width: 500px;">
+                <h2 style="margin-bottom: 24px;">Add New Bus</h2>
+                <form id="addBusForm">
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Bus
+                            Number</label>
+                        <input type="text" placeholder="e.g. MH-12-AB-1234" required
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Bus
+                            Type</label>
+                        <select required
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <option>AC Sleeper (Volvo)</option>
+                            <option>AC Seater</option>
+                            <option>Non-AC Seater</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label
+                            style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Route</label>
+                        <select required
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <option>Mumbai → Pune</option>
+                            <option>Bangalore → Chennai</option>
+                            <option>Delhi → Jaipur</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                        <button type="button" onclick="closeAddBusModal()" class="btn"
+                            style="padding: 10px 20px; background: #eee; border-radius: 6px;">Cancel</button>
+                        <button type="submit" class="btn"
+                            style="padding: 10px 20px; background: var(--admin-primary); color: white; border-radius: 6px; font-weight: 600;">Add
+                            Bus</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Seat Layout Preview Card -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>Seat Layout Configuration</h2>
+                <div style="font-size: 0.8rem; color: var(--admin-text-sub);">Preview for #BUS-101</div>
+            </div>
+            <div id="seatPreviewContainer" class="seat-layout-grid"
+                style="display: grid; grid-template-columns: repeat(4, 40px); gap: 10px; justify-content: center; padding: 20px; background: #f8fafc; border-radius: 12px;">
+                <!-- Initial static preview (will be replaced by JS) -->
+                <div
+                    style="width: 40px; height: 40px; border: 1px solid #ddd; background: #fff; border-top: 4px solid var(--admin-success); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">
+                    1</div>
+                <div
+                    style="width: 40px; height: 40px; border: 1px solid #ddd; background: #fff; border-top: 4px solid var(--admin-success); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">
+                    2</div>
+                <div style="width: 40px;"></div>
+                <div
+                    style="width: 40px; height: 40px; border: 1px solid #ddd; background: #fff; border-top: 4px solid var(--admin-success); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">
+                    3</div>
+            </div>
+            <div style="text-align: center; margin-top: 16px;">
+                <button class="btn" onclick="openLayoutConfigurator()"
+                    style="background: none; border: 1px solid var(--admin-primary); color: var(--admin-primary); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">
+                    <i class="fas fa-th me-2"></i> Modify Layout Template
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Layout Configurator Modal -->
+    <div id="layoutModal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div
+            style="background: white; padding: 32px; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Edit Seat Layout</h2>
+                <button onclick="closeLayoutConfigurator()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div>
+                    <label
+                        style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Columns</label>
+                    <input type="number" id="layoutCols" value="4" min="2" max="6"
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Rows</label>
+                    <input type="number" id="layoutRows" value="10" min="1" max="15"
+                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+            </div>
+
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 16px;">
+                <i class="fas fa-info-circle"></i> Click on a cell to toggle between <strong>Seat</strong> and
+                <strong>Aisle</strong>.
+            </p>
+
+            <div id="configGrid"
+                style="display: grid; gap: 8px; justify-content: center; padding: 20px; background: #f8fafc; border-radius: 12px; margin-bottom: 24px;">
+                <!-- Configurable grid will appear here -->
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeLayoutConfigurator()" class="btn"
+                    style="padding: 10px 20px; background: #eee; border-radius: 6px;">Cancel</button>
+                <button onclick="saveLayout()" class="btn"
+                    style="padding: 10px 20px; background: var(--admin-primary); color: white; border-radius: 6px; font-weight: 600;">Save
+                    Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Handlers
+        function showAddBusModal() {
+            document.getElementById('addBusModal').style.display = 'flex';
+        }
+        function closeAddBusModal() {
+            document.getElementById('addBusModal').style.display = 'none';
+        }
+
+        document.getElementById('addBusForm').onsubmit = (e) => {
+            e.preventDefault();
+            alert('New bus registration submitted! (Backend integration pending)');
+            closeAddBusModal();
+        }
+
+        let currentLayout = [];
+        let rows = 10;
+        let cols = 4;
+
+        function openLayoutConfigurator() {
+            document.getElementById('layoutModal').style.display = 'flex';
+            initializeGrid();
+        }
+
+        function closeLayoutConfigurator() {
+            document.getElementById('layoutModal').style.display = 'none';
+        }
+
+        function initializeGrid() {
+            cols = parseInt(document.getElementById('layoutCols').value);
+            rows = parseInt(document.getElementById('layoutRows').value);
+
+            const grid = document.getElementById('configGrid');
+            grid.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
+            grid.innerHTML = '';
+
+            // Simple layout memory (all seats by default with middle aisle)
+            currentLayout = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const isAisle = (cols === 4 && c === 2) || (cols === 5 && c === 2);
+                    currentLayout.push({ row: r, col: c, type: isAisle ? 'aisle' : 'seat' });
+                }
+            }
+            renderConfigGrid();
+        }
+
+        function renderConfigGrid() {
+            const grid = document.getElementById('configGrid');
+            grid.innerHTML = '';
+            let seatCounter = 1;
+
+            currentLayout.forEach((cell, index) => {
+                const cellEl = document.createElement('div');
+                cellEl.style.width = '40px';
+                cellEl.style.height = '40px';
+                cellEl.style.borderRadius = '4px';
+                cellEl.style.cursor = 'pointer';
+                cellEl.style.display = 'flex';
+                cellEl.style.alignItems = 'center';
+                cellEl.style.justifyContent = 'center';
+                cellEl.style.fontSize = '0.7rem';
+                cellEl.style.transition = 'all 0.2s';
+
+                if (cell.type === 'seat') {
+                    cellEl.style.border = '1px solid #ddd';
+                    cellEl.style.background = '#fff';
+                    cellEl.style.borderTop = '4px solid var(--admin-success)';
+                    cellEl.innerText = seatCounter++;
+                } else {
+                    cellEl.style.background = '#e5e7eb';
+                    cellEl.style.border = '1px dashed #cbd5e1';
+                }
+
+                cellEl.onclick = () => {
+                    cell.type = cell.type === 'seat' ? 'aisle' : 'seat';
+                    renderConfigGrid();
+                };
+
+                grid.appendChild(cellEl);
+            });
+        }
+
+        // Re-initialize grid when inputs change
+        document.getElementById('layoutCols').onchange = initializeGrid;
+        document.getElementById('layoutRows').onchange = initializeGrid;
+
+        function saveLayout() {
+            const preview = document.getElementById('seatPreviewContainer');
+            preview.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
+            preview.innerHTML = '';
+            let seatCounter = 1;
+
+            currentLayout.forEach(cell => {
+                const cellEl = document.createElement('div');
+                cellEl.style.width = '40px';
+                cellEl.style.height = '40px';
+                cellEl.style.borderRadius = '4px';
+                cellEl.style.display = 'flex';
+                cellEl.style.alignItems = 'center';
+                cellEl.style.justifyContent = 'center';
+                cellEl.style.fontSize = '0.7rem';
+
+                if (cell.type === 'seat') {
+                    cellEl.style.border = '1px solid #ddd';
+                    cellEl.style.background = '#fff';
+                    cellEl.style.borderTop = '4px solid var(--admin-success)';
+                    cellEl.innerText = seatCounter++;
+                } else {
+                    cellEl.style.width = '40px';
+                }
+                preview.appendChild(cellEl);
+            });
+
+            closeLayoutConfigurator();
+            alert('Seat layout configuration updated for #BUS-101!');
+        }
+    </script>
+</body>
+
+</html>

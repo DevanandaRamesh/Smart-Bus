@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>My Trips | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <link rel="stylesheet" href="static/css/passenger-pages.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="static/js/api.js"></script>
+    <script src="static/js/modern-dashboard.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sidebar-footer">
+                <a href="/login.html" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <div class="nav-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search your trip history or route">
+                </div>
+                <div class="nav-actions">
+                    <div class="notification-bell" onclick="location.href='/notifications/'">
+                        <i class="far fa-bell"></i>
+                        <span class="unread-badge">0</span>
+                    </div>
+                    <div class="user-profile-dropdown" onclick="location.href='/profile/'">
+                        <img src="" alt="User Avatar" class="profile-img">
+                        <div class="user-info-text desktop-only">
+                            <strong id="dashboard-user-name" style="display: block; font-size: 14px;">Passenger</strong>
+                            <small id="dashboard-user-membership" style="color: var(--text-muted); font-size: 12px;">Loading membership</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <section class="hero-panel">
+                    <span class="page-shell-eyebrow"><i class="fas fa-route"></i> My Trips</span>
+                    <h1 class="page-shell-title" id="bookingPageTitle">Upcoming Trips</h1>
+                    <p class="page-shell-subtitle" id="bookingPageSubtitle">Track all future journeys, departure windows, live route status, and AI-based travel alerts in one place.</p>
+                </section>
+
+                <section class="passenger-card" style="margin-top: 28px;">
+                    <div class="mini-metric-grid">
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-ticket-alt"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="total-bookings-count">-</div>
+                                <div class="mini-metric-label">Total Bookings</div>
+                            </div>
+                        </div>
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-calendar-check"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="upcoming-trips-count">-</div>
+                                <div class="mini-metric-label">Upcoming Trips</div>
+                            </div>
+                        </div>
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-check-circle"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="completed-trips-count">-</div>
+                                <div class="mini-metric-label">Completed Trips</div>
+                            </div>
+                        </div>
+                        <div class="mini-metric-card">
+                            <div class="mini-metric-icon"><i class="fas fa-times-circle"></i></div>
+                            <div>
+                                <div class="mini-metric-value" id="cancelled-trips-count">-</div>
+                                <div class="mini-metric-label">Cancelled Trips</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="passenger-card" style="margin-top: 28px;">
+                    <div class="booking-toolbar">
+                        <div>
+                            <h2 class="passenger-card-title">Trip Collection</h2>
+                            <p class="passenger-card-subtitle">Open trip details, monitor status, or cancel if the time window allows it.</p>
+                        </div>
+                        <div class="booking-mode-pills" id="bookingModePills">
+                            <span class="booking-mode-pill" data-mode="all">All</span>
+                            <span class="booking-mode-pill active" data-mode="upcoming">Upcoming</span>
+                            <span class="booking-mode-pill" data-mode="completed">Completed</span>
+                            <span class="booking-mode-pill" data-mode="cancelled">Cancelled</span>
+                        </div>
+                    </div>
+                    <div class="booking-list-grid" id="booking-list-container">
+                        <div class="passenger-empty-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <div>Loading your trips.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="dashboard-grid-2" style="margin-top: 28px;">
+                    <div class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Savings Snapshot</h2>
+                                <p class="passenger-card-subtitle">Your AI-pricing savings and route activity overview.</p>
+                            </div>
+                        </div>
+                        <div class="mini-metric-grid">
+                            <div class="mini-metric-card">
+                                <div class="mini-metric-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+                                <div>
+                                    <div class="mini-metric-value" id="total-saved-money">-</div>
+                                    <div class="mini-metric-label">Saved with AI pricing</div>
+                                </div>
+                            </div>
+                            <div class="mini-metric-card">
+                                <div class="mini-metric-icon"><i class="fas fa-map-signs"></i></div>
+                                <div>
+                                    <div class="mini-metric-value" id="most-frequent-route">-</div>
+                                    <div class="mini-metric-label" id="frequent-route-count">-</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="height: 280px; margin-top: 18px;">
+                            <canvas id="savingsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Trip Status Split</h2>
+                                <p class="passenger-card-subtitle">See how your bookings are spread across travel stages.</p>
+                            </div>
+                        </div>
+                        <div style="height: 360px;">
+                            <canvas id="demandPieChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('detailsModal')"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title">Booking Details</h2>
+            <div class="modal-block"><span>Passenger:</span><strong id="modal-passenger-name">-</strong></div>
+            <div class="modal-block"><span>Base Fare:</span><strong id="modal-base-fare">-</strong></div>
+            <div class="modal-block"><span>AI Demand Adjustment:</span><strong id="modal-ai-adjustment">-</strong></div>
+            <div class="modal-block"><span>Loyalty Discount:</span><strong id="modal-loyalty-discount">-</strong></div>
+            <div class="modal-block total-block"><span>Final Price Paid:</span><strong id="modal-final-price">-</strong></div>
+        </div>
+    </div>
+
+    <div class="modal" id="cancelModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('cancelModal')"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title">Cancel Booking</h2>
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle" style="margin-top: 2px;"></i>
+                <div><strong>AI Alert:</strong> <span id="cancel-ai-alert">-</span></div>
+            </div>
+            <div class="modal-block"><span>Amount Paid:</span><strong id="cancel-amount-paid">-</strong></div>
+            <div class="modal-block"><span>Cancellation Fee:</span><strong id="cancel-fee">-</strong></div>
+            <div class="modal-block total-block"><span>Refund Amount:</span><strong id="cancel-refund-amount">-</strong></div>
+            <textarea id="cancelReason" placeholder="Tell us why you want to cancel" style="width: 100%; min-height: 110px; margin-top: 16px; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px;"></textarea>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('cancelModal')">Keep Booking</button>
+                <button class="btn btn-primary" id="cancelConfirmBtn" onclick="confirmCancelBooking()">Confirm Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

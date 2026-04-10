@@ -1,0 +1,1089 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ admin_page_meta.title }} | SmartBus Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20260402-admin-report1">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-portal" data-admin-tab="{{ admin_page_tab }}" data-profile-name="{% firstof request.user.get_full_name request.user.email 'Admin' %}">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <a class="admin-brand-link" href="{% url 'admin_portal' %}">
+                <i class="fas fa-shield-halved"></i>
+                <span>SmartBus</span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Overview</div>
+            <a class="admin-nav-link {% if admin_page_tab == 'dashboard' %}active{% endif %}" href="{% url 'admin_portal' %}">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Platform</div>
+            <a class="admin-nav-link {% if admin_page_tab == 'users' %}active{% endif %}" href="{% url 'admin_portal_users' %}">
+                <i class="fas fa-users"></i>
+                <span>Users</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'operators' %}active{% endif %}" href="{% url 'admin_portal_operators' %}">
+                <i class="fas fa-id-badge"></i>
+                <span>Bus Operators</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'buses' %}active{% endif %}" href="{% url 'admin_portal_buses' %}">
+                <i class="fas fa-bus"></i>
+                <span>Buses</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'routes' %}active{% endif %}" href="{% url 'admin_portal_routes' %}">
+                <i class="fas fa-route"></i>
+                <span>Routes</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'bookings' %}active{% endif %}" href="{% url 'admin_portal_bookings' %}">
+                <i class="fas fa-ticket-alt"></i>
+                <span>Bookings</span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Analytics</div>
+            <a class="admin-nav-link {% if admin_page_tab == 'revenue' %}active{% endif %}" href="{% url 'admin_portal_revenue' %}">
+                <i class="fas fa-indian-rupee-sign"></i>
+                <span>Revenue Analytics</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'demand-forecast' %}active{% endif %}" href="{% url 'admin_portal_demand_forecast' %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Demand Forecast</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'pricing' %}active{% endif %}" href="{% url 'admin_portal_pricing' %}">
+                <i class="fas fa-brain"></i>
+                <span>Price Monitor</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'peak-days' %}active{% endif %}" href="{% url 'admin_portal_peak_days' %}">
+                <i class="fas fa-calendar-star"></i>
+                <span>Peak Days</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'pricing-rules' %}active{% endif %}" href="{% url 'admin_portal_pricing_rules' %}">
+                <i class="fas fa-sliders"></i>
+                <span>Pricing Rules</span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'fraud-detection' %}active{% endif %}" href="{% url 'admin_portal_fraud' %}">
+                <i class="fas fa-user-shield"></i>
+                <span>Fraud Detection</span>
+                <span class="admin-nav-badge" id="adminFraudSidebarBadge"></span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Engagement</div>
+            <a class="admin-nav-link {% if admin_page_tab == 'notifications' %}active{% endif %}" href="{% url 'admin_portal_notifications' %}">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="admin-nav-badge" id="adminNotificationSidebarBadge"></span>
+            </a>
+            <a class="admin-nav-link {% if admin_page_tab == 'membership' %}active{% endif %}" href="{% url 'admin_portal_membership' %}">
+                <i class="fas fa-crown"></i>
+                <span>Membership</span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Reports</div>
+            <a class="admin-nav-link {% if admin_page_tab == 'reports' %}active{% endif %}" href="{% url 'admin_portal_reports' %}">
+                <i class="fas fa-file-lines"></i>
+                <span>Report Center</span>
+            </a>
+        </div>
+
+        <div class="admin-sidebar-section">
+            <div class="admin-sidebar-title">Account</div>
+            <a class="admin-nav-link" href="{% url 'home' %}" id="adminLogoutLink">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-heading">
+                <h1>{{ admin_page_meta.title }}</h1>
+                <p>{{ admin_page_meta.subtitle }}</p>
+            </div>
+            <div class="admin-topbar-actions">
+                <label class="admin-search" aria-label="Filter current admin page">
+                    <i class="fas fa-search"></i>
+                    <input id="adminSearchInput" type="search" placeholder="Filter the current page">
+                </label>
+                <div class="admin-profile-card">
+                    <div class="admin-avatar" id="adminProfileAvatar">{% firstof request.user.first_name|slice:":1" request.user.email|slice:":1" "A" %}</div>
+                    <div class="admin-profile-meta">
+                        <strong>{% firstof request.user.get_full_name request.user.email "Platform Admin" %}</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="admin-page">
+            <div class="admin-alert-stack" id="adminAlertStack"></div>
+
+            {% if admin_page_tab == 'dashboard' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-users"></i></div><div><strong id="adminStatUsers">--</strong><span>Total users</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-id-badge"></i></div><div><strong id="adminStatOperators">--</strong><span>Total bus operators</span></div></article>
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-bus"></i></div><div><strong id="adminStatBuses">--</strong><span>Total buses</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-ticket-alt"></i></div><div><strong id="adminStatBookings">--</strong><span>Total bookings</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-wallet"></i></div><div><strong id="adminStatRevenue">--</strong><span>Revenue summary</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-route"></i></div><div><strong id="adminStatRoutes">--</strong><span>Active routes</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-fire"></i></div><div><strong id="adminStatAlerts">--</strong><span>Demand alerts</span></div></article>
+            </div>
+
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card admin-overview-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Platform activity overview</h2>
+                            <p class="admin-card-subtitle">Live user, fleet, route, booking, and risk totals from the current platform data.</p>
+                        </div>
+                    </div>
+                    <div class="admin-overview-layout">
+                        <div class="admin-chart-shell admin-chart-shell-lg">
+                            <canvas id="adminDashboardOverviewChart"></canvas>
+                        </div>
+                        <div class="admin-overview-metrics" id="adminOverviewMetrics">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading overview metrics...</div>
+                        </div>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Critical alerts</h2>
+                            <p class="admin-card-subtitle">Live fraud, pricing, and operational issues needing admin attention.</p>
+                        </div>
+                    </div>
+                    <div id="adminDashboardAlerts" class="admin-list">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading alerts...</div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="admin-grid-2">
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Peak performing routes</h2>
+                            <p class="admin-card-subtitle">Best routes by bookings and confirmed revenue.</p>
+                        </div>
+                        <a class="admin-btn ghost small" href="{% url 'admin_portal_revenue' %}">Open revenue</a>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th>Route</th><th>Bookings</th><th>Revenue</th><th>Demand</th></tr>
+                            </thead>
+                            <tbody id="adminDashboardRoutesBody">
+                                <tr><td colspan="4" class="admin-loading-state">Loading route analytics...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>AI recommendations</h2>
+                            <p class="admin-card-subtitle">Actionable guidance from pricing, fraud, and demand monitoring.</p>
+                        </div>
+                        <a class="admin-btn ghost small" href="{% url 'admin_portal_pricing' %}">Open AI monitor</a>
+                    </div>
+                    <div id="adminDashboardRecommendations" class="admin-list">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading AI recommendations...</div>
+                    </div>
+                </article>
+            </div>
+
+            {% elif admin_page_tab == 'users' %}
+            <div class="admin-summary-strip">
+                <div class="admin-summary-chip">Passengers: <strong id="adminUsersTotal">--</strong></div>
+                <div class="admin-summary-chip">Active accounts: <strong id="adminUsersActive">--</strong></div>
+                <div class="admin-summary-chip">Verified accounts: <strong id="adminUsersVerified">--</strong></div>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>User management</h2>
+                        <p class="admin-card-subtitle">Review passenger profiles, membership status, recent activity, and account state.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Passenger</th><th>Contact</th><th>Membership</th><th>Bookings</th><th>Risk</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody">
+                            <tr><td colspan="7" class="admin-loading-state">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'operators' %}
+            <div class="admin-summary-strip">
+                <div class="admin-summary-chip">Operators: <strong id="adminOperatorsTotal">--</strong></div>
+                <div class="admin-summary-chip">Approved: <strong id="adminOperatorsVerified">--</strong></div>
+                <div class="admin-summary-chip">Suspended: <strong id="adminOperatorsSuspended">--</strong></div>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Bus operator management</h2>
+                        <p class="admin-card-subtitle">Approve, verify, or suspend operators while watching fleet and route coverage.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Operator</th><th>Fleet</th><th>Routes</th><th>Verification</th><th>Compliance</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="adminOperatorsTableBody">
+                            <tr><td colspan="6" class="admin-loading-state">Loading operators...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'buses' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-bus"></i></div><div><strong id="adminBusesTotal">--</strong><span>Total buses</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-circle-check"></i></div><div><strong id="adminBusesActive">--</strong><span>Active buses</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-route"></i></div><div><strong id="adminBusesRoutes">--</strong><span>Routes covered</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-wifi"></i></div><div><strong id="adminBusesAmenities">--</strong><span>Amenities tagged</span></div></article>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Fleet monitoring</h2>
+                        <p class="admin-card-subtitle">Inspect buses, their routes, current seat capacity, and amenity coverage.</p>
+                    </div>
+                </div>
+                <div id="adminBusInspectPanel" class="admin-inspect-panel">
+                    <strong>Select a bus to inspect seat configuration.</strong>
+                    <p class="admin-card-subtitle">Use the Inspect seats action to load active seat inventory, pink seats, occupancy, and configuration warnings.</p>
+                </div>
+                <div class="admin-table-wrap" style="margin-top: 18px;">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Bus</th><th>Operator</th><th>Route</th><th>Seats</th><th>Charge</th><th>Amenities</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="adminBusesTableBody">
+                            <tr><td colspan="7" class="admin-loading-state">Loading buses...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'routes' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-route"></i></div><div><strong id="adminRoutesTotal">--</strong><span>Total routes</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-location-arrow"></i></div><div><strong id="adminRoutesActive">--</strong><span>Active routes</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-fire"></i></div><div><strong id="adminRoutesDemandLeader">--</strong><span>Demand leader</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-indian-rupee-sign"></i></div><div><strong id="adminRoutesAvgFare">--</strong><span>Average base fare</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Route revenue comparison</h2>
+                            <p class="admin-card-subtitle">Compare route-wise confirmed revenue across the current network.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-route">
+                        <canvas id="adminRoutesRevenueChart"></canvas>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Route monitoring table</h2>
+                            <p class="admin-card-subtitle">Demand, buses assigned, duration, fare, and status at a glance.</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" data-filterable>
+                            <thead>
+                                <tr><th>Route</th><th>Operator</th><th>Base fare</th><th>Buses</th><th>Demand</th><th>Revenue</th></tr>
+                            </thead>
+                            <tbody id="adminRoutesTableBody">
+                                <tr><td colspan="6" class="admin-loading-state">Loading routes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            {% elif admin_page_tab == 'bookings' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-ticket-alt"></i></div><div><strong id="adminBookingsTotal">--</strong><span>Total bookings</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-badge-check"></i></div><div><strong id="adminBookingsConfirmed">--</strong><span>Confirmed</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-ban"></i></div><div><strong id="adminBookingsCancelled">--</strong><span>Cancelled</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-credit-card"></i></div><div><strong id="adminBookingsPaid">--</strong><span>Paid bookings</span></div></article>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Booking monitoring</h2>
+                        <p class="admin-card-subtitle">See booking references, trip details, cancellations, payment state, and passenger contact data.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Booking</th><th>Passenger</th><th>Route</th><th>Departure</th><th>Status</th><th>Payment</th><th>Amount</th></tr>
+                        </thead>
+                        <tbody id="adminBookingsTableBody">
+                            <tr><td colspan="7" class="admin-loading-state">Loading bookings...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'revenue' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-wallet"></i></div><div><strong id="adminRevenueTotal">--</strong><span>Total revenue</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-calendar-alt"></i></div><div><strong id="adminRevenueMonthly">--</strong><span>Monthly revenue</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-sun"></i></div><div><strong id="adminRevenueDaily">--</strong><span>Daily revenue</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-trophy"></i></div><div><strong id="adminRevenueTopRoute">--</strong><span>Top revenue route</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Daily revenue trend</h2>
+                            <p class="admin-card-subtitle">Confirmed booking revenue trend from the recent operating window.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-md">
+                        <canvas id="adminRevenueDailyChart"></canvas>
+                    </div>
+                </article>
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Route-wise revenue</h2>
+                            <p class="admin-card-subtitle">Compare generated revenue across best-performing routes.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-route">
+                        <canvas id="adminRevenueRouteChart"></canvas>
+                    </div>
+                </article>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Revenue by route</h2>
+                        <p class="admin-card-subtitle">High-level route revenue breakdown used for admin monitoring.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Route</th><th>Bookings</th><th>Revenue</th><th>Base fare total</th><th>AI delta</th></tr>
+                        </thead>
+                        <tbody id="adminRevenueRouteTableBody">
+                            <tr><td colspan="5" class="admin-loading-state">Loading revenue analytics...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'demand-forecast' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-wave-square"></i></div><div><strong id="adminDemandRoutes">--</strong><span>Forecasted routes</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-fire"></i></div><div><strong id="adminDemandPeakRoute">--</strong><span>Peak route</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-triangle-exclamation"></i></div><div><strong id="adminDemandHighRoutes">--</strong><span>High-demand alerts</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-chair"></i></div><div><strong id="adminDemandAvgOccupancy">--</strong><span>Average occupancy</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Demand trend forecast</h2>
+                            <p class="admin-card-subtitle">Predicted passenger demand across top routes for the next seven days.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-lg">
+                        <canvas id="adminDemandTrendChart"></canvas>
+                    </div>
+                </article>
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Occupancy heatmap</h2>
+                            <p class="admin-card-subtitle">Average seat occupancy across top-demand routes.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-route">
+                        <canvas id="adminDemandOccupancyChart"></canvas>
+                    </div>
+                </article>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Forecast summary</h2>
+                        <p class="admin-card-subtitle">Route-wise prediction summary with upcoming pressure points and ML-assisted recommendations.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Route</th><th>Current demand</th><th>7-day average</th><th>Peak forecast day</th><th>Occupancy</th></tr>
+                        </thead>
+                        <tbody id="adminDemandTableBody">
+                            <tr><td colspan="5" class="admin-loading-state">Loading forecast...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'pricing' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-sack-dollar"></i></div><div><strong id="adminPricingOptimizedRevenue">--</strong><span>Optimized revenue</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-scale-balanced"></i></div><div><strong id="adminPricingBaseRevenue">--</strong><span>Base fare total</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-chart-column"></i></div><div><strong id="adminPricingAverageDelta">--</strong><span>Average pricing delta</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-microchip"></i></div><div><strong id="adminPricingMlHealth">--</strong><span>Price model health</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Base fare vs optimized fare</h2>
+                            <p class="admin-card-subtitle">Compare AI-adjusted fare against route base fare on recent bookings.</p>
+                        </div>
+                        <div class="admin-card-actions">
+                            <button class="admin-btn ghost small" id="adminRefreshMlButton" type="button"><i class="fas fa-rotate"></i> Refresh AI</button>
+                            <button class="admin-btn secondary small" id="adminTestMlButton" type="button"><i class="fas fa-vial"></i> Run model test</button>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-lg">
+                        <canvas id="adminPricingComparisonChart"></canvas>
+                    </div>
+                </article>
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>ML performance snapshot</h2>
+                            <p class="admin-card-subtitle">Execution success and insight health from the pricing and fraud models.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-radar">
+                        <canvas id="adminPricingPerformanceChart"></canvas>
+                    </div>
+                </article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>AI recommendations</h2>
+                            <p class="admin-card-subtitle">Model recommendations based on live performance and freshness checks.</p>
+                        </div>
+                    </div>
+                    <div id="adminPricingRecommendations" class="admin-list">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading AI recommendations...</div>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Pricing adjustments log</h2>
+                            <p class="admin-card-subtitle">Recent bookings showing how AI changed the fare from the base price.</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" data-filterable>
+                            <thead>
+                                <tr><th>Booking</th><th>Route</th><th>Base fare</th><th>Dynamic fare</th><th>Final fare</th><th>Delta</th></tr>
+                            </thead>
+                            <tbody id="adminPricingTableBody">
+                                <tr><td colspan="6" class="admin-loading-state">Loading pricing adjustments...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            {% elif admin_page_tab == 'fraud-detection' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-user-secret"></i></div><div><strong id="adminFraudTotal">--</strong><span>Total alerts</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-hourglass-half"></i></div><div><strong id="adminFraudOpen">--</strong><span>Open alerts</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-triangle-exclamation"></i></div><div><strong id="adminFraudCritical">--</strong><span>Critical/high</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-circle-check"></i></div><div><strong id="adminFraudResolutionRate">--</strong><span>Resolution rate</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Fraud insights</h2>
+                            <p class="admin-card-subtitle">Summary generated from active fraud alerts and detection trends.</p>
+                        </div>
+                    </div>
+                    <div id="adminFraudInsightList" class="admin-list">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading fraud insights...</div>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Fraud alerts</h2>
+                            <p class="admin-card-subtitle">Resolve alerts after review to keep the risk queue current.</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" data-filterable>
+                            <thead>
+                                <tr><th>Type</th><th>User</th><th>Risk</th><th>Description</th><th>Created</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="adminFraudTableBody">
+                                <tr><td colspan="6" class="admin-loading-state">Loading fraud alerts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            {% elif admin_page_tab == 'notifications' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-bell"></i></div><div><strong id="adminNotificationsTotal">--</strong><span>Total notifications</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-envelope-open-text"></i></div><div><strong id="adminNotificationsUnread">--</strong><span>Unread notifications</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-tag"></i></div><div><strong id="adminNotificationsPriceDrop">--</strong><span>Price-drop alerts</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-location-arrow"></i></div><div><strong id="adminNotificationsLocation">--</strong><span>Location reminders</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Broadcast notifications</h2>
+                            <p class="admin-card-subtitle">Send system alerts, travel updates, or price-drop communications to a selected audience.</p>
+                        </div>
+                    </div>
+                    <form id="adminNotificationForm">
+                        <div class="admin-form-grid">
+                            <div class="admin-form-group">
+                                <label for="adminNotificationAudience">Audience</label>
+                                <select id="adminNotificationAudience" class="admin-select" required>
+                                    <option value="all">All users</option>
+                                    <option value="passengers">Passengers</option>
+                                    <option value="operators">Bus operators</option>
+                                    <option value="admins">Admins</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label for="adminNotificationType">Notification type</label>
+                                <select id="adminNotificationType" class="admin-select" required>
+                                    <option value="system_update">System update</option>
+                                    <option value="price_drop">Price drop</option>
+                                    <option value="high_demand">High demand</option>
+                                    <option value="trip_update">Trip update</option>
+                                    <option value="membership_update">Membership update</option>
+                                    <option value="location_reminder">Location reminder</option>
+                                    <option value="loyalty_reward">Loyalty reward</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group full-width">
+                                <label for="adminNotificationTitle">Title</label>
+                                <input id="adminNotificationTitle" class="admin-input" type="text" placeholder="Enter alert title" required>
+                            </div>
+                            <div class="admin-form-group full-width">
+                                <label for="adminNotificationMessage">Message</label>
+                                <textarea id="adminNotificationMessage" class="admin-textarea" placeholder="Write the alert to send to the selected audience" required></textarea>
+                            </div>
+                        </div>
+                        <div class="admin-button-row">
+                            <button class="admin-btn primary" type="submit"><i class="fas fa-paper-plane"></i> Send notification</button>
+                        </div>
+                    </form>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Recent notification stream</h2>
+                            <p class="admin-card-subtitle">Monitor outgoing system notifications by type, recipient, and read state.</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" data-filterable>
+                            <thead>
+                                <tr><th>Title</th><th>Type</th><th>Recipient</th><th>Status</th><th>Created</th></tr>
+                            </thead>
+                            <tbody id="adminNotificationsTableBody">
+                                <tr><td colspan="5" class="admin-loading-state">Loading notifications...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            {% elif admin_page_tab == 'membership' %}
+            <div class="admin-stats-grid">
+                <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-crown"></i></div><div><strong id="adminMembershipPremium">--</strong><span>Premium members</span></div></article>
+                <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-medal"></i></div><div><strong id="adminMembershipGold">--</strong><span>Gold members</span></div></article>
+                <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-star"></i></div><div><strong id="adminMembershipSilver">--</strong><span>Silver members</span></div></article>
+                <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-gift"></i></div><div><strong id="adminMembershipLoyalty">--</strong><span>Total loyalty points</span></div></article>
+            </div>
+            <div class="admin-grid-2">
+                <article class="admin-card admin-chart-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Plan distribution</h2>
+                            <p class="admin-card-subtitle">Membership mix across the current passenger base.</p>
+                        </div>
+                    </div>
+                    <div class="admin-chart-shell admin-chart-shell-donut">
+                        <canvas id="adminMembershipChart"></canvas>
+                    </div>
+                </article>
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Plan summary</h2>
+                            <p class="admin-card-subtitle">Live membership segments and their current platform footprint.</p>
+                        </div>
+                    </div>
+                    <div id="adminMembershipPlanSummary" class="admin-list">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading membership distribution...</div>
+                    </div>
+                </article>
+            </div>
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Loyalty and membership management</h2>
+                        <p class="admin-card-subtitle">Review top loyalty users and update a user membership plan directly from the admin control panel.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>User</th><th>Current plan</th><th>Loyalty points</th><th>Status</th><th>Joined</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="adminMembershipTableBody">
+                            <tr><td colspan="6" class="admin-loading-state">Loading membership data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'peak-days' %}
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Peak Days Management</h2>
+                        <p class="admin-card-subtitle">Add upcoming festivals or high-traffic events to trigger dynamic pricing rules.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Date</th><th>Event Name</th><th>Type</th><th>Multiplier Override</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="adminPeakDaysTableBody">
+                            <tr><td colspan="6" class="admin-loading-state">Loading peak days...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'pricing-rules' %}
+            <article class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h2>Dynamic Pricing Rules</h2>
+                        <p class="admin-card-subtitle">Define multipliers based on how close a travel date is to the nearest peak event.</p>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" data-filterable>
+                        <thead>
+                            <tr><th>Rule Name</th><th>Min Days</th><th>Max Days</th><th>Multiplier</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="adminPricingRulesTableBody">
+                            <tr><td colspan="7" class="admin-loading-state">Loading pricing rules...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {% elif admin_page_tab == 'reports' %}
+            <section class="admin-report-printable">
+                <article class="admin-card admin-report-branding-card">
+                    <div class="admin-report-branding">
+                        <div class="admin-report-brand-mark">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div class="admin-report-brand-copy">
+                            <span class="admin-report-kicker">SmartBus AI Platform Report</span>
+                            <h2>Executive reporting hub</h2>
+                            <p class="admin-card-subtitle">Branded weekly, monthly, and yearly reports with live platform analytics, AI insights, operational metrics, and export-ready charts.</p>
+                        </div>
+                    </div>
+                    <div class="admin-report-signature" id="adminReportSignature">
+                        <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Preparing report identity...</div>
+                    </div>
+                </article>
+
+                <div class="admin-card admin-report-toolbar">
+                    <div class="admin-report-toolbar-meta">
+                        <h2>Generate platform reports</h2>
+                        <p class="admin-card-subtitle">Build weekly, monthly, or yearly admin reports with platform data, analytics, route performance, AI pricing impact, and export-ready charts.</p>
+                    </div>
+                    <div class="admin-report-toolbar-actions">
+                        <div class="admin-form-group">
+                            <label for="adminReportPeriod">Report period</label>
+                            <select id="adminReportPeriod" class="admin-select">
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly" selected>Monthly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                        <div class="admin-card-actions">
+                            <button class="admin-btn primary" id="adminReportGenerateBtn" type="button"><i class="fas fa-sync-alt"></i> Generate report</button>
+                            <div id="adminReportDownloadActions" style="display: none; display: flex; gap: 8px;">
+                                <button class="admin-btn secondary" id="adminDownloadReportPdf" type="button"><i class="fas fa-file-pdf"></i> PDF</button>
+                                <button class="admin-btn secondary" id="adminDownloadReportCsv" type="button"><i class="fas fa-file-csv"></i> CSV</button>
+                                <button class="admin-btn secondary" id="adminDownloadReportJson" type="button"><i class="fas fa-file-code"></i> JSON</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminReportInitialState" class="admin-card" style="margin-top: 20pt; padding: 60pt; text-align: center;">
+                    <i class="fas fa-file-invoice-dollar" style="font-size: 56pt; color: #e2e8f0; margin-bottom: 24pt; display: block;"></i>
+                    <h2 style="font-size: 24pt; color: #10233f; margin-bottom: 12pt;">Report Center</h2>
+                    <p class="admin-card-subtitle" style="max-width: 460px; margin: 0 auto; font-size: 14pt;">Select your preferred reporting window and click 'Generate' to build a comprehensive analytics suite for platform revenue, occupancy, and AI performance.</p>
+                </div>
+
+                <div id="adminReportLoadingState" class="admin-card" style="display: none; margin-top: 20pt; padding: 60pt; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 48pt; color: #2364d2; margin-bottom: 24pt; display: block;"></i>
+                    <h2 style="font-size: 24pt; color: #10233f; margin-bottom: 12pt;">Compiling platform analytics...</h2>
+                    <p class="admin-card-subtitle" style="max-width: 460px; margin: 0 auto; font-size: 14pt;">Our AI is aggregating revenue streams, verifying booking integrity, and calculating demand forecast accuracy across all active routes.</p>
+                </div>
+
+                <div id="adminReportDetailedView" style="display: none;">
+                    <div class="admin-report-meta" id="adminReportMeta">
+                        <span class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Generating report...</span>
+                    </div>
+
+                <div class="admin-stats-grid">
+                    <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-users"></i></div><div><strong id="adminReportUsers">--</strong><span>Total passengers</span></div></article>
+                    <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-id-badge"></i></div><div><strong id="adminReportOperators">--</strong><span>Bus operators</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-bus"></i></div><div><strong id="adminReportBuses">--</strong><span>Active buses</span></div></article>
+                    <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-route"></i></div><div><strong id="adminReportRoutes">--</strong><span>Active routes</span></div></article>
+                    <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-ticket-alt"></i></div><div><strong id="adminReportBookings">--</strong><span>Confirmed bookings</span></div></article>
+                    <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-ban"></i></div><div><strong id="adminReportCancellations">--</strong><span>Cancellations</span></div></article>
+                    <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-wallet"></i></div><div><strong id="adminReportRevenue">--</strong><span>Revenue generated</span></div></article>
+                    <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-brain"></i></div><div><strong id="adminReportPricingDelta">--</strong><span>AI pricing uplift</span></div></article>
+                </div>
+
+                <div class="admin-stats-grid">
+                    <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-chair"></i></div><div><strong id="adminReportBookedSeats">--</strong><span>Booked seats</span></div></article>
+                    <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-flag-checkered"></i></div><div><strong id="adminReportCompletedTrips">--</strong><span>Completed trips</span></div></article>
+                    <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-user-plus"></i></div><div><strong id="adminReportNewPassengers">--</strong><span>New passengers</span></div></article>
+                    <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-user-tie"></i></div><div><strong id="adminReportNewOperators">--</strong><span>New operators</span></div></article>
+                    <article class="admin-stat-card success"><div class="admin-stat-icon"><i class="fas fa-arrow-trend-up"></i></div><div><strong id="adminReportConversionRate">--</strong><span>Booking conversion</span></div></article>
+                    <article class="admin-stat-card warning"><div class="admin-stat-icon"><i class="fas fa-rotate-left"></i></div><div><strong id="adminReportRefunds">--</strong><span>Refunded amount</span></div></article>
+                    <article class="admin-stat-card info"><div class="admin-stat-icon"><i class="fas fa-bolt"></i></div><div><strong id="adminReportSurgeMix">--</strong><span>Surge sold</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon"><i class="fas fa-user-shield"></i></div><div><strong id="adminReportFraudTotal">--</strong><span>Fraud alerts</span></div></article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Revenue trend</h2>
+                                <p class="admin-card-subtitle">Revenue, base fare, and booking flow across the selected reporting period.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-lg">
+                            <canvas id="adminReportRevenueChart"></canvas>
+                        </div>
+                    </article>
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Booking status mix</h2>
+                                <p class="admin-card-subtitle">Confirmed, pending, completed, and cancelled booking share for the selected period.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-donut">
+                            <canvas id="adminReportStatusChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Top route performance</h2>
+                                <p class="admin-card-subtitle">Route-wise revenue comparison across the best-performing routes in the report window.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-route">
+                            <canvas id="adminReportRouteChart"></canvas>
+                        </div>
+                    </article>
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Membership distribution</h2>
+                                <p class="admin-card-subtitle">Current premium vs regular user mix included in the report snapshot.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-donut">
+                            <canvas id="adminReportMembershipChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Payment breakdown</h2>
+                                <p class="admin-card-subtitle">Distribution of successful payments across payment methods and loyalty redemptions.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-donut">
+                            <canvas id="adminReportPaymentChart"></canvas>
+                        </div>
+                    </article>
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Agency earnings leaderboard</h2>
+                                <p class="admin-card-subtitle">Top bus agencies ranked by report-period revenue and booking value.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-route">
+                            <canvas id="adminReportAgencyChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Peak travel days</h2>
+                                <p class="admin-card-subtitle">Demand concentration by day of week to highlight the strongest travel windows.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-md">
+                            <canvas id="adminReportPeakDaysChart"></canvas>
+                        </div>
+                    </article>
+                    <article class="admin-card admin-chart-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Pricing adjustment mix</h2>
+                                <p class="admin-card-subtitle">Share of tickets sold at surge pricing versus base pricing during the report period.</p>
+                            </div>
+                        </div>
+                        <div class="admin-chart-shell admin-chart-shell-donut">
+                            <canvas id="adminReportPricingMixChart"></canvas>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Key report highlights</h2>
+                                <p class="admin-card-subtitle">Auto-generated insights summarizing revenue, risk, engagement, and operator performance.</p>
+                            </div>
+                        </div>
+                        <div id="adminReportHighlights" class="admin-list">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Preparing highlights...</div>
+                        </div>
+                    </article>
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Operational snapshot</h2>
+                                <p class="admin-card-subtitle">Payments, notifications, occupancy, fraud activity, and AI health included in the report output.</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-snapshot" id="adminReportSnapshot">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Building snapshot...</div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Occupancy heatmap</h2>
+                                <p class="admin-card-subtitle">Average occupancy across different times of day for the selected reporting window.</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-heatmap" id="adminReportOccupancyHeatmap">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Building occupancy heatmap...</div>
+                        </div>
+                    </article>
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Demand forecast accuracy</h2>
+                                <p class="admin-card-subtitle">Predicted demand versus actual occupancy on real schedules from the selected period.</p>
+                            </div>
+                        </div>
+                        <div id="adminReportDemandAccuracy" class="admin-list">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Measuring demand forecast accuracy...</div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Fraud & safety intelligence</h2>
+                                <p class="admin-card-subtitle">Suspicious activity summary, bot-like patterns, women’s safety alerts, and resolution metrics.</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-snapshot" id="adminReportFraudSafety">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Loading fraud and safety intelligence...</div>
+                        </div>
+                    </article>
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Operational metrics</h2>
+                                <p class="admin-card-subtitle">Punctuality, amenities demand, and premium membership growth for the current report window.</p>
+                            </div>
+                        </div>
+                        <div class="admin-report-snapshot" id="adminReportOperationalMetrics">
+                            <div class="admin-loading-state"><i class="fas fa-spinner fa-spin"></i> Building operational metrics...</div>
+                        </div>
+                    </article>
+                </div>
+
+                <article class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <h2>Route performance table</h2>
+                            <p class="admin-card-subtitle">Detailed route-by-route revenue, bookings, occupancy, and AI pricing delta for the report period.</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" data-filterable>
+                            <thead>
+                                <tr><th>Route</th><th>Bookings</th><th>Confirmed</th><th>Cancelled</th><th>Revenue</th><th>Base fare</th><th>AI delta</th><th>Avg fare</th><th>Occupancy</th></tr>
+                            </thead>
+                            <tbody id="adminReportRoutesTableBody">
+                                <tr><td colspan="9" class="admin-loading-state">Generating route performance report...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Top routes by volume</h2>
+                                <p class="admin-card-subtitle">Most travelled routes ranked by confirmed bookings.</p>
+                            </div>
+                        </div>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table" data-filterable>
+                                <thead>
+                                    <tr><th>Route</th><th>Confirmed bookings</th><th>Total bookings</th><th>Revenue</th></tr>
+                                </thead>
+                                <tbody id="adminReportTopVolumeTableBody">
+                                    <tr><td colspan="4" class="admin-loading-state">Loading top route volume...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Underperforming routes</h2>
+                                <p class="admin-card-subtitle">Low-occupancy routes that may need pricing updates, scheduling changes, or campaigns.</p>
+                            </div>
+                        </div>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table" data-filterable>
+                                <thead>
+                                    <tr><th>Route</th><th>Occupancy</th><th>Bookings</th><th>Revenue</th></tr>
+                                </thead>
+                                <tbody id="adminReportUnderperformingTableBody">
+                                    <tr><td colspan="4" class="admin-loading-state">Loading underperforming routes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="admin-grid-2">
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Agency earnings appendix</h2>
+                                <p class="admin-card-subtitle">Top earning agencies with bookings and average booking value for auditing.</p>
+                            </div>
+                        </div>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table" data-filterable>
+                                <thead>
+                                    <tr><th>Agency</th><th>Bookings</th><th>Revenue</th><th>Avg booking value</th></tr>
+                                </thead>
+                                <tbody id="adminReportAgencyTableBody">
+                                    <tr><td colspan="4" class="admin-loading-state">Loading agency leaderboard...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>Punctuality appendix</h2>
+                                <p class="admin-card-subtitle">Average delay from live stop timing updates across agencies.</p>
+                            </div>
+                        </div>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table" data-filterable>
+                                <thead>
+                                    <tr><th>Agency</th><th>Average delay</th><th>Stop updates</th></tr>
+                                </thead>
+                                <tbody id="adminReportPunctualityTableBody">
+                                    <tr><td colspan="3" class="admin-loading-state">Loading punctuality data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+                </div> <!-- End adminReportDetailedView -->
+            </section>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{% static 'js/api.js' %}?v=20260402-admin-report1"></script>
+    <script src="{% static 'js/admin.js' %}?v=20260402-admin-report1"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug User Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffe6e6; color: red; }
+        .success { background: #e6ffe6; color: green; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        input, select { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug User Registration</h1>
+    
+    <div class="debug">
+        <h3>Step 1: User Form Data Collection</h3>
+        <form id="registerForm">
+            <input type="text" name="firstName" placeholder="First Name" value="John"><br><br>
+            <input type="text" name="lastName" placeholder="Last Name" value="Doe"><br><br>
+            <input type="email" name="email" placeholder="Email" value="debug@usertest.com"><br><br>
+            <input type="tel" name="phone" placeholder="Phone" value="+91 9876543210"><br><br>
+            <input type="password" name="password" placeholder="Password" value="testpass123"><br><br>
+            <input type="password" name="confirmPassword" placeholder="Confirm Password" value="testpass123"><br><br>
+            <select name="gender">
+                <option value="male" selected>Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select><br><br>
+            <input type="date" name="dob" value="1990-01-01"><br><br>
+            <input type="checkbox" name="priceAlerts" checked> Price Alerts<br><br>
+            <input type="checkbox" name="premium"> Premium<br><br>
+            <input type="checkbox" name="terms" checked> Terms & Conditions<br><br>
+            <button type="submit">Test User Registration</button>
+        </form>
+    </div>
+    
+    <div class="debug">
+        <h3>Step 2: JavaScript Debug Output</h3>
+        <div id="debugOutput">Click "Test User Registration" to see debug info...</div>
+    </div>
+
+    <script>
+        // Mock auth-pages.js functions for debugging
+        function getCsrfToken() {
+            return 'test-csrf-token';
+        }
+
+        function validateRegisterForm(data) {
+            console.log('Validating user form data:', data);
+            if (!data.fullName && !data.firstName) {
+                showError('Please enter your full name');
+                return false;
+            }
+            if (!data.email || !data.email.includes('@')) {
+                showError('Please enter a valid email address');
+                return false;
+            }
+            if (!data.password || data.password.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return false;
+            }
+            if (data.password !== data.confirmPassword) {
+                showError('Passwords do not match');
+                return false;
+            }
+            return true;
+        }
+
+        function showError(msg) {
+            const output = document.getElementById('debugOutput');
+            output.innerHTML += `<div class="error">❌ Error: ${msg}</div>`;
+        }
+
+        function showSuccess(msg) {
+            const output = document.getElementById('debugOutput');
+            output.innerHTML += `<div class="success">✅ Success: ${msg}</div>`;
+        }
+
+        // Handle registration
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const output = document.getElementById('debugOutput');
+            output.innerHTML = '<h4>Debug Output:</h4>';
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            output.innerHTML += `<div>📋 Form data received: ${JSON.stringify(data, null, 2)}</div>`;
+            
+            const isBusOwnerRegistration = e.target.id === 'busOwnerRegisterForm';
+            output.innerHTML += `<div>👤 Is bus owner registration: ${isBusOwnerRegistration}</div>`;
+            output.innerHTML += `<div>👤 Is user registration: ${!isBusOwnerRegistration}</div>`;
+            
+            if (!validateRegisterForm(data)) {
+                return;
+            }
+            
+            output.innerHTML += `<div>✅ Form validation passed</div>`;
+            
+            // Prepare request data
+            const requestData = {
+                username: data.email,
+                email: data.email,
+                password: data.password,
+                password_confirm: data.confirmPassword,
+                first_name: data.firstName || data.fullName?.split(' ')[0],
+                last_name: data.lastName || data.fullName?.split(' ').slice(1).join(' '),
+                gender: data.gender || 'other',
+                phone: data.phone,
+                role: isBusOwnerRegistration ? 'bus_owner' : 'user',
+                ...(isBusOwnerRegistration && {
+                    company_name: data.companyName,
+                    gst_number: data.gstNumber,
+                    state: data.state
+                })
+            };
+            
+            output.innerHTML += `<div>📤 API request data: ${JSON.stringify(requestData, null, 2)}</div>`;
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/auth/register/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                output.innerHTML += `<div>📡 Response status: ${response.status}</div>`;
+                
+                const result = await response.json();
+                output.innerHTML += `<div>📥 Response data: ${JSON.stringify(result, null, 2)}</div>`;
+                
+                if (response.ok) {
+                    showSuccess('User registration successful! Should redirect to login...');
+                    setTimeout(() => {
+                        output.innerHTML += `<div>🔄 Would redirect to login.html</div>`;
+                    }, 1000);
+                } else {
+                    showError('User registration failed');
+                }
+                
+            } catch (error) {
+                output.innerHTML += `<div class="error">❌ Network error: ${error.message}</div>`;
+            }
+        }
+
+        // Add event listener
+        document.getElementById('registerForm').addEventListener('submit', handleRegister);
+        
+        // Check if event listener is attached
+        console.log('✅ User registration form event listener attached');
+    </script>
+</body>
+</html>

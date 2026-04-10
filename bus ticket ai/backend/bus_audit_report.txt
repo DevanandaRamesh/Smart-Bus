@@ -1,0 +1,86 @@
+Latest 20 Buses Added:
+Number: kl-58-j -0856, Route: Bangalore to Kolkata, Route ID: 88cc9e43-2296-4c1e-a618-45555248eed7
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: KL  - 09 B624 - 14, Route: Kochi to Kozhikode, Route ID: 118d9d41-93d5-4734-91a1-041c1d0fb6d4
+  Route Dept: 02:13:00, Route Freq: Daily
+  Future Schedules (>= today): 92
+  Next: 2026-04-01 20:43:00+00:00
+
+Number: KL-23- 007 -B3, Route: Kochi to Bangalore, Route ID: ff399452-be4d-4949-9ae2-cce503cd9f0b
+  Route Dept: 16:00:00, Route Freq: Mon , Wed, Fri
+  Future Schedules (>= today): 38
+  Next: 2026-05-15 10:30:00+00:00
+
+Number: Kl 9812ty56, Route: Kochi to Kollam, Route ID: 8ad68406-7213-48dd-9ab5-f0a426bc7925
+  Route Dept: 09:23:00, Route Freq: Daily
+  Future Schedules (>= today): 90
+  Next: 2026-04-23 03:53:00+00:00
+
+Number: KL - 09- 89BY76, Route: Kochi to Kollam, Route ID: 198506a4-b289-419e-868c-cf22aac5c8e1
+  Route Dept: 04:04:00, Route Freq: Daily
+  Future Schedules (>= today): 92
+  Next: 2026-04-30 22:34:00+00:00
+
+Number: kl58j0856, Route: Kochi to Kozhikode, Route ID: c706a482-15b5-48e7-ae1f-3957ef228b0f
+  Route Dept: 06:00:00, Route Freq: Mon, Tue, Wed, Thu, Fri, Sat, Sun
+  Future Schedules (>= today): 90
+  Next: 2026-05-20 00:30:00+00:00
+
+Number: EXP-6539, Route: Bangalore to Chennai, Route ID: c6e87af5-2cca-4cdf-b617-8cf5cd6b8646
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-4311, Route: Bangalore to Chennai, Route ID: 3da3f85c-2a6c-4458-b001-ac5c75d4303a
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-8515, Route: Bangalore to Chennai, Route ID: 6e8e22c2-6507-4a38-a8ee-0fc518824481
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-9471, Route: Bangalore to Chennai, Route ID: a358892f-7024-420f-bdde-4610bc28797c
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-2820, Route: Bangalore to Chennai, Route ID: d821484b-97f9-4440-bea0-9dfc44d8f143
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-6091, Route: Bangalore to Chennai, Route ID: c6e87af5-2cca-4cdf-b617-8cf5cd6b8646
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-7573, Route: Bangalore to Chennai, Route ID: 32716fa2-45fc-4a24-8bac-b652ef25f4d5
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-2696, Route: Bangalore to Chennai, Route ID: 5c0ce1bb-16e8-414e-bc9f-7fffca14efc7
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-5704, Route: Bangalore to Chennai, Route ID: c44ac579-8478-4535-8f67-8e47485b1373
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-7676, Route: Bangalore to Chennai, Route ID: 32716fa2-45fc-4a24-8bac-b652ef25f4d5
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-3871, Route: Bangalore to Chennai, Route ID: c6e87af5-2cca-4cdf-b617-8cf5cd6b8646
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-8126, Route: Bangalore to Chennai, Route ID: 3da3f85c-2a6c-4458-b001-ac5c75d4303a
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-5500, Route: Bangalore to Chennai, Route ID: 6e8e22c2-6507-4a38-a8ee-0fc518824481
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+
+Number: EXP-5908, Route: Bangalore to Chennai, Route ID: c6e87af5-2cca-4cdf-b617-8cf5cd6b8646
+  Route Dept: None, Route Freq: Daily
+  Future Schedules (>= today): 0
+

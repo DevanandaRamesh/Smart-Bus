@@ -1,0 +1,58 @@
+{
+    "Agency": {
+        "classes": [
+            "KPN Travels",
+            "Kallada Travels",
+            "Kesineni Travels",
+            "Neeta Travels",
+            "Parveen Travels",
+            "RedBus",
+            "SRM Transport",
+            "SRS Travels",
+            "Sharma Travels",
+            "VRL Travels"
+        ],
+        "encoder_type": "LabelEncoder"
+    },
+    "Source": {
+        "classes": [
+            "Ahmedabad",
+            "Bangalore",
+            "Chennai",
+            "Delhi",
+            "Hyderabad",
+            "Jaipur",
+            "Kolkata",
+            "Lucknow",
+            "Mumbai",
+            "Pune"
+        ],
+        "encoder_type": "LabelEncoder"
+    },
+    "Destination": {
+        "classes": [
+            "Ahmedabad",
+            "Bangalore",
+            "Chennai",
+            "Delhi",
+            "Hyderabad",
+            "Jaipur",
+            "Kolkata",
+            "Lucknow",
+            "Mumbai",
+            "Pune"
+        ],
+        "encoder_type": "LabelEncoder"
+    },
+    "Bus Type": {
+        "classes": [
+            "AC Seater",
+            "AC Sleeper",
+            "Luxury",
+            "Non-AC Seater",
+            "Non-AC Sleeper",
+            "Volvo"
+        ],
+        "encoder_type": "LabelEncoder"
+    }
+}

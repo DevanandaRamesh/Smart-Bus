@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartBus Admin Report - {{ report.period_label }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm 1.5cm 2cm 1.5cm;
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                left: 1.5cm; right: 1.5cm; bottom: 1cm; height: 1cm;
+            }
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            line-height: 1.4;
+            font-size: 10pt;
+        }
+        .header-table {
+            width: 100%;
+            border-bottom: 2pt solid #0f172a;
+            padding-bottom: 10pt;
+            margin-bottom: 20pt;
+        }
+        .header-left h1 {
+            color: #0f172a;
+            font-size: 22pt;
+            margin: 0;
+            padding: 0;
+            line-height: 1.1;
+        }
+        .header-left h2 {
+            color: #3b82f6;
+            font-size: 11pt;
+            margin: 5pt 0 0 0;
+            text-transform: uppercase;
+        }
+        .header-right {
+            text-align: right;
+            vertical-align: bottom;
+            font-size: 9pt;
+            color: #64748b;
+        }
+        .section-title {
+            background-color: #f1f5f9;
+            padding: 6pt 10pt;
+            border-left: 4pt solid #3b82f6;
+            font-size: 12pt;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 15pt;
+            margin-bottom: 10pt;
+        }
+        .stats-grid {
+            width: 100%;
+            margin-bottom: 15pt;
+            border-spacing: 5pt;
+        }
+        .stats-grid td {
+            width: 25%;
+            padding: 10pt;
+            background: #ffffff;
+            border: 1pt solid #cbd5e1;
+            text-align: center;
+        }
+        .stats-grid .label {
+            font-size: 7.5pt;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+        }
+        .stats-grid .value {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #0f172a;
+            display: block;
+            margin-top: 5pt;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15pt;
+        }
+        table.data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: left;
+            padding: 6pt 8pt;
+            font-size: 8pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        table.data-table td {
+            padding: 6pt 8pt;
+            border-bottom: 1pt solid #e2e8f0;
+            font-size: 9pt;
+            color: #334155;
+        }
+        table.data-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        .text-right { text-align: right !important; }
+        .text-center { text-align: center !important; }
+        .revenue { color: #15803d; font-weight: bold; }
+        .footer-text {
+            color: #94a3b8;
+            font-size: 8pt;
+            text-align: center;
+            border-top: 1pt solid #e2e8f0;
+            padding-top: 5pt;
+        }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td class="header-left" style="width: 60%;">
+                <h1>SmartBus AI Platform</h1>
+                <h2>{{ report.period_label }} Analytics Report</h2>
+            </td>
+            <td class="header-right" style="width: 40%;">
+                <p style="margin:0;"><strong>Report Date:</strong> {{ timestamp|date:"Y-m-d" }}</p>
+                <p style="margin:0;"><strong>Data Range:</strong> {{ report.range.label }}</p>
+                <p style="margin:0;"><strong>Reference:</strong> RPT-{{ timestamp|date:"U" }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">EXECUTIVE DASHBOARD</div>
+    <table class="stats-grid">
+        <tr>
+            <td>
+                <span class="label">Total Generated Revenue</span>
+                <span class="value">₹{{ summary.revenue_total|floatformat:0 }}</span>
+            </td>
+            <td>
+                <span class="label">Confirmed Bookings</span>
+                <span class="value">{{ summary.confirmed_bookings }}</span>
+            </td>
+            <td>
+                <span class="label">AI Yield Uplift Margin</span>
+                <span class="value" style="color: #0ea5e9;">+{{ summary.pricing_delta_pct|floatformat:1 }}%</span>
+            </td>
+            <td>
+                <span class="label">Avg Network Occupancy</span>
+                <span class="value">{{ summary.avg_occupancy|floatformat:1 }}%</span>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">ROUTE PERFORMANCE METRICS</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Travel Route</th>
+                <th class="text-center">Bookings</th>
+                <th class="text-right">Total Revenue</th>
+                <th class="text-right">AI Uplift</th>
+                <th class="text-center">Occupancy</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for route in report.route_details %}
+            <tr>
+                <td><strong>{{ route.route }}</strong></td>
+                <td class="text-center">{{ route.confirmed_bookings }}</td>
+                <td class="text-right revenue">₹{{ route.revenue|floatformat:0 }}</td>
+                <td class="text-right">₹{{ route.ai_delta|floatformat:0 }}</td>
+                <td class="text-center">{{ route.occupancy_rate|floatformat:1 }}%</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center">No route data available for this period.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="section-title">AI & MACHINE LEARNING INSIGHTS</div>
+    <table class="data-table">
+        <tbody>
+            <tr>
+                <td style="width: 35%;"><strong>Demand Forecast Accuracy</strong></td>
+                <td>{{ ai.demand_forecast_accuracy.average_accuracy|floatformat:1 }}% historical correlation</td>
+            </tr>
+            <tr>
+                <td><strong>Dynamic Pricing Interventions</strong></td>
+                <td>{{ ai.pricing_adjustments.surge_percentage|floatformat:1 }}% of tickets sold using AI surge logic vs {{ ai.pricing_adjustments.base_percentage|floatformat:1 }}% at base fare</td>
+            </tr>
+            <tr>
+                <td><strong>Anomaly & Fraud Defense</strong></td>
+                <td>{{ ai.fraud_detection_log.resolved_alerts }} out of {{ ai.fraud_detection_log.total_alerts }} total security alerts resolved automatically</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-title">OPERATOR FINANCIAL PERFORMANCE</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 10%;">Rank</th>
+                <th style="width: 45%;">Operator Name</th>
+                <th class="text-center">Confirmed Bookings</th>
+                <th class="text-right">Total Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for op in report.operators %}
+            <tr>
+                <td>#{{ forloop.counter }}</td>
+                <td><strong>{{ op.name }}</strong></td>
+                <td class="text-center">{{ op.bookings }}</td>
+                <td class="text-right revenue" style="color: #0f172a;">₹{{ op.revenue|floatformat:0 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center">No operator data available for this period.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div id="footer_content" class="footer-text">
+        <p>SmartBus AI Platform • Official Analytics Report • Generated {{ timestamp|date:"d M Y, H:i:s" }}</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Premium Membership | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <script src="static/js/api.js?v=20260322b"></script>
+    <script src="static/js/modern-dashboard.js?v=20260322b"></script>
+    <script src="static/js/membership.js?v=20260322b"></script>
+    <style>
+        .membership-hero {
+            background: linear-gradient(135deg, #FFD700 0%, #DAA520 100%);
+            color: #1a202c;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .plan-card {
+            background: var(--surface-white);
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .plan-card.popular {
+            border-color: #DAA520;
+            transform: scale(1.05);
+            background: #fff;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .plan-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+        }
+
+        .plan-price {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 20px 0;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .plan-benefits {
+            text-align: left;
+            margin: 32px 0;
+            list-style: none;
+        }
+
+        .plan-benefits li {
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .plan-benefits i {
+            color: #10B981;
+        }
+        .membership-hero-meta {
+            text-align: right;
+            max-width: 260px;
+        }
+        .membership-badge {
+            display: inline-flex;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            color: #1E3A8A;
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: 13px;
+        }
+        .membership-hero-note {
+            margin-top: 12px;
+            font-size: 14px;
+            color: rgba(26, 32, 44, 0.8);
+            line-height: 1.4;
+        }
+        .membership-loyalty {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #1E3A8A;
+            font-weight: 600;
+        }
+        .plan-card.active {
+            border-color: #1e40af;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+        .plan-card.active .plan-price {
+            color: #1e40af;
+        }
+        .plan-action {
+            width: 100%;
+            margin-top: 24px;
+        }
+        .plan-action[disabled] {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        @media (max-width: 960px) {
+            .plans-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+            .membership-hero {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .membership-hero-meta {
+                text-align: left;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+                <a href="my-bookings.html" class="nav-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a href="loyalty.html" class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Loyalty Points</span>
+                </a>
+                <a href="membership.html" class="nav-item active">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Membership</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <section class="membership-hero">
+                    <div>
+                        <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 8px;">Upgrade to Premium</h1>
+                        <p style="opacity: 0.8; font-weight: 600;">Save more with flat 10% off and zero cancellation
+                            fees.</p>
+                    </div>
+                    <div class="membership-hero-meta">
+                        <span id="membership-badge" class="membership-badge">Regular Member</span>
+                        <p id="membership-hero-note" class="membership-hero-note">Real-time pricing and loyalty rewards will be applied instantly as you upgrade.</p>
+                        <p id="membership-loyalty" class="membership-loyalty">Earn extra loyalty points every time you book.</p>
+                    </div>
+                </section>
+
+                <div class="plans-grid">
+                    <div class="plan-card" data-plan="regular" data-plan-price="0">
+                        <div class="plan-header">
+                            <h2>Regular</h2>
+                            <p>Free Account</p>
+                        </div>
+                        <div class="plan-price">&#8377; <span class="plan-price-value" data-plan-price-value>0</span> <small>/mo</small></div>
+                        <ul class="plan-benefits">
+                            <li><i class="fas fa-check"></i> Standard Pricing</li>
+                            <li><i class="fas fa-check"></i> Search & Book</li>
+                        </ul>
+                        <button class="btn btn-outline plan-action" data-plan="regular" style="width: 100%;">Current Plan</button>
+                    </div>
+
+                    <div class="plan-card popular" data-plan="silver" data-plan-price="149">
+                        <div class="plan-header">
+                            <h2>Silver</h2>
+                            <p>For Regular Travelers</p>
+                        </div>
+                        <div class="plan-price">&#8377; <span class="plan-price-value" data-plan-price-value>149</span> <small>/mo</small></div>
+                        <ul class="plan-benefits">
+                            <li><i class="fas fa-check"></i> 5% Flat Discount</li>
+                            <li><i class="fas fa-check"></i> Priority Support</li>
+                            <li><i class="fas fa-check"></i> AI Fare Drop Alerts</li>
+                        </ul>
+                        <button class="btn btn-primary plan-action" data-plan="silver" style="width: 100%;">Upgrade to Silver</button>
+                    </div>
+
+                    <div class="plan-card" data-plan="gold" data-plan-price="299">
+                        <div class="plan-header">
+                            <h2>Gold</h2>
+                            <p>The Pro Traveler</p>
+                        </div>
+                        <div class="plan-price">&#8377; <span class="plan-price-value" data-plan-price-value>299</span> <small>/mo</small></div>
+                        <ul class="plan-benefits">
+                            <li><i class="fas fa-check"></i> 15% Flat Discount</li>
+                            <li><i class="fas fa-check"></i> Free Cancellation</li>
+                            <li><i class="fas fa-check"></i> 2x Loyalty Points</li>
+                        </ul>
+                        <button class="btn btn-outline plan-action" data-plan="gold" style="width: 100%;">Get Gold</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>
+
+
+
+

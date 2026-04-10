@@ -1,0 +1,518 @@
+/* Horizontal Search Filter Section Styles */
+
+/* Main Filter Section */
+.search-filter-section {
+    margin-bottom: 2rem;
+}
+
+.filter-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.filter-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Filter Header */
+.filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.filter-header h4 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reset-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reset-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+/* Filter Row */
+.filter-row {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+    padding: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Individual Filter Fields */
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 140px;
+}
+
+.filter-field.price-field {
+    min-width: 180px;
+}
+
+.filter-field.search-field {
+    min-width: 160px;
+}
+
+/* Field Labels */
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.field-label i {
+    color: #667eea;
+    font-size: 0.85rem;
+}
+
+/* Input Fields */
+.field-input {
+    position: relative;
+}
+
+.field-input input {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+}
+
+.field-input input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.field-input input:focus + .input-icon {
+    color: #667eea;
+}
+
+/* Select Fields */
+.field-select {
+    position: relative;
+}
+
+.field-select select {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+    appearance: none;
+    cursor: pointer;
+}
+
+.field-select select:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.select-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 0.8rem;
+    pointer-events: none;
+    transition: color 0.3s ease;
+}
+
+.field-select select:focus + .select-icon {
+    color: #667eea;
+}
+
+/* Swap Button Field */
+.swap-field {
+    display: flex;
+    align-items: end;
+    padding-bottom: 0.5rem;
+}
+
+.swap-filter-btn {
+    width: 50px;
+    height: 50px;
+    border: 2px solid #e5e7eb;
+    border-radius: 50%;
+    background: white;
+    color: #667eea;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.swap-filter-btn:hover {
+    border-color: #667eea;
+    background: #667eea;
+    color: white;
+    transform: rotate(180deg);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* Price Range */
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.price-range input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: #f9fafb;
+    text-align: center;
+}
+
+.price-range input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.price-separator {
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* Search Button */
+.search-filter-btn {
+    width: 100%;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.search-filter-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.search-filter-btn:hover::before {
+    left: 100%;
+}
+
+.search-filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.search-filter-btn:active {
+    transform: translateY(0);
+}
+
+/* Quick Filters */
+.quick-filters {
+    padding: 1.5rem 2rem;
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+}
+
+.quick-filter-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.quick-filter-tags {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.filter-tag {
+    padding: 0.5rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 25px;
+    background: white;
+    color: #6b7280;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-tag:hover {
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateY(-1px);
+}
+
+.filter-tag.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: #667eea;
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .filter-row {
+        gap: 0.75rem;
+        padding: 1.5rem;
+    }
+    
+    .filter-field {
+        min-width: 120px;
+    }
+    
+    .filter-field.price-field {
+        min-width: 160px;
+    }
+    
+    .filter-field.search-field {
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 992px) {
+    .filter-row {
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+    
+    .filter-field {
+        min-width: 110px;
+    }
+    
+    .filter-field.price-field {
+        min-width: 140px;
+    }
+    
+    .filter-field.search-field {
+        min-width: 120px;
+    }
+    
+    .field-label {
+        font-size: 0.8rem;
+    }
+    
+    .field-input input,
+    .field-select select {
+        padding: 0.65rem 2.5rem 0.65rem 0.85rem;
+        font-size: 0.85rem;
+    }
+    
+    .search-filter-btn {
+        height: 45px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-header {
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .filter-header h4 {
+        font-size: 1.1rem;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .filter-field {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .swap-field {
+        align-self: center;
+        order: -1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .price-range {
+        gap: 0.75rem;
+    }
+    
+    .quick-filters {
+        padding: 1rem 1.5rem;
+    }
+    
+    .quick-filter-tags {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-header {
+        padding: 0.75rem 1rem;
+    }
+    
+    .filter-header h4 {
+        font-size: 1rem;
+    }
+    
+    .reset-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    
+    .filter-row {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    
+    .field-label {
+        font-size: 0.75rem;
+    }
+    
+    .field-input input,
+    .field-select select {
+        padding: 0.6rem 2.2rem 0.6rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    
+    .search-filter-btn {
+        height: 40px;
+        font-size: 0.85rem;
+    }
+    
+    .filter-tag {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Animation Classes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.filter-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Focus States Enhancement */
+.field-input input:focus,
+.field-select select:focus,
+.price-range input:focus {
+    transform: translateY(-1px);
+}
+
+/* Hover States Enhancement */
+.filter-field:hover .field-input input,
+.filter-field:hover .field-select select {
+    border-color: #d1d5db;
+}
+
+.filter-field:hover .field-input input:focus,
+.filter-field:hover .field-select select:focus {
+    border-color: #667eea;
+}
+
+/* Loading State */
+.search-filter-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.search-filter-btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}

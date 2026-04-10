@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Loyalty Program | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <script src="static/js/api.js"></script>
+    <script src="static/js/modern-dashboard.js"></script>
+    <style>
+        .loyalty-hero {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background-image: linear-gradient(135deg, #1a3e7a 0%, #1a202c 100%);
+            box-shadow: var(--shadow-md);
+        }
+
+        .points-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 24px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .rew-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .reward-card {
+            background: var(--surface-white);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .reward-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .reward-icon {
+            font-size: 32px;
+            color: var(--warning-orange);
+            margin-bottom: 15px;
+        }
+
+        .points-needed {
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 18px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+                <a href="my-bookings.html" class="nav-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a href="loyalty.html" class="nav-item active">
+                    <i class="fas fa-coins"></i>
+                    <span>Loyalty Points</span>
+                </a>
+                <a href="membership.html" class="nav-item">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Membership</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-wrapper">
+                <section class="loyalty-hero">
+                    <div>
+                        <h2>Earn Rewards on Every Trip</h2>
+                        <p id="loyalty-subtitle" style="opacity: 0.8;">Loading your loyalty summary.</p>
+                    </div>
+                    <div class="points-box">
+                        <div style="font-size: 14px; opacity: 0.8;">Current Balance</div>
+                        <div id="loyalty-balance" style="font-size: 36px; font-weight: 800; margin: 4px 0;">-</div>
+                        <div id="loyalty-membership" style="font-size: 12px; font-weight: 600;">BUS COINS</div>
+                    </div>
+                </section>
+
+                <h3 style="margin-bottom: 24px;">Unlock Exclusive Rewards</h3>
+                <div class="rew-grid" id="loyaltyRewardsGrid">
+                    <div class="reward-card">
+                        <div class="reward-icon"><i class="fas fa-ticket-alt"></i></div>
+                        <h4>Free Single Trip</h4>
+                        <div class="points-needed">1000 Pts</div>
+                        <button class="btn btn-outline" style="width: 100%;">Redeem Now</button>
+                    </div>
+                    <div class="reward-card">
+                        <div class="reward-icon"><i class="fas fa-glass-martini-alt"></i></div>
+                        <h4>Lounge Access</h4>
+                        <div class="points-needed">500 Pts</div>
+                        <button class="btn btn-outline" style="width: 100%;" disabled>Incomplete</button>
+                    </div>
+                    <div class="reward-card">
+                        <div class="reward-icon"><i class="fas fa-hotel"></i></div>
+                        <h4>Hotel Discount</h4>
+                        <div class="points-needed">300 Pts</div>
+                        <button class="btn btn-primary" style="width: 100%;">Claim Voucher</button>
+                    </div>
+                </div>
+
+                <h3 style="margin: 32px 0 24px;">Recent Loyalty Activity</h3>
+                <div class="rew-grid" id="loyaltyTransactionsGrid"></div>
+            </div>
+        </main>
+    </div>
+
+</body>
+
+</html>

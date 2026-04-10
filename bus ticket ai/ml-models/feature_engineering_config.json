@@ -1,0 +1,49 @@
+{
+    "temporal_features": {
+        "Travel_Year": true,
+        "Travel_Month": true,
+        "Travel_Day": true,
+        "Travel_DayOfWeek": true,
+        "Travel_WeekOfYear": true,
+        "Travel_Quarter": true,
+        "Is_Weekend": true,
+        "Season": true,
+        "Is_Peak_Season": true
+    },
+    "route_features": {
+        "Route_Frequency": true,
+        "Estimated_Distance": true,
+        "Route_Complexity": true
+    },
+    "demand_features": {
+        "Occupancy_Rate": true,
+        "Demand_Level": true
+    },
+    "price_features": {
+        "Price_Per_Seat": true,
+        "Price_Per_Hour": true,
+        "Price_Per_Km": true
+    },
+    "bus_features": {
+        "Bus_Comfort_Level": true
+    },
+    "time_features": {
+        "Days_Until_Travel": true,
+        "Urgency_Factor": true,
+        "Is_Early_Bird": true,
+        "Is_Last_Minute": true
+    },
+    "loyalty_features": {
+        "Customer_Segment": true,
+        "Loyalty_Points": true,
+        "Has_Membership_Discount": true
+    },
+    "fraud_features": {
+        "Price_Anomaly_Score": true,
+        "Booking_Pattern_Score": true
+    },
+    "discount_features": {
+        "Dynamic_Discount_Rate": true,
+        "Discounted_Price": true
+    }
+}

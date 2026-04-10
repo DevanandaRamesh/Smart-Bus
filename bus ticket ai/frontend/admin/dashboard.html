@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Admin Guard -->
+    <script src="/static/js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>Admin Dashboard</h1>
+                <p>Overview of system performance and AI metrics.</p>
+            </div>
+            <div class="user-profile">
+                <!-- Dropdown will be handled by auth-guard.js -->
+                <div class="nav-auth-buttons"></div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total Bookings today</h3>
+                    <div class="value">1,284</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Revenue (Today)</h3>
+                    <div class="value">₹45,290</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Avg. Occupancy</h3>
+                    <div class="value">82%</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Fraud Alerts</h3>
+                    <div class="value">3 Active</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+            <!-- Revenue Graph -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>Revenue Trends</h2>
+                    <select class="form-select" style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ddd;">
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                    </select>
+                </div>
+                <div style="height: 300px; position: relative; margin-top: 20px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h2>AI Insights</h2>
+                </div>
+                <div class="insight-list">
+                    <div style="margin-bottom: 16px; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                        <div style="font-weight: 600; color: #4F46E5; font-size: 0.8rem; text-transform: uppercase;">
+                            Optimization Tip</div>
+                        <p style="font-size: 0.9rem; margin-top: 4px;">Demand for <strong>Mum-Pun</strong> is
+                            surge-trending. Consider +5% base price.</p>
+                    </div>
+                    <div style="margin-bottom: 16px; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                        <div style="font-weight: 600; color: #10B981; font-size: 0.8rem; text-transform: uppercase;">
+                            System Health</div>
+                        <p style="font-size: 0.9rem; margin-top: 4px;">Dynamic pricing model accuracy:
+                            <strong>94.2%</strong>
+                        </p>
+                    </div>
+                </div>
+                <button class="btn"
+                    style="width: 100%; padding: 10px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Detailed
+                    Forecast</button>
+            </div>
+        </div>
+
+        <!-- Demand Heatmap Section -->
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>Route Demand Heatmap</h2>
+            </div>
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Avg. Monthly Bookings</th>
+                            <th>Demand Level</th>
+                            <th>Growth</th>
+                            <th>AI Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Mumbai → Pune</td>
+                            <td>12,400</td>
+                            <td><span class="status-pill error">Very High</span></td>
+                            <td style="color: #10B981;">+12.5% <i class="fas fa-arrow-up"></i></td>
+                            <td>98%</td>
+                        </tr>
+                        <tr>
+                            <td>Bangalore → Chennai</td>
+                            <td>8,900</td>
+                            <td><span class="status-pill warning">High</span></td>
+                            <td style="color: #10B981;">+4.2% <i class="fas fa-arrow-up"></i></td>
+                            <td>92%</td>
+                        </tr>
+                        <tr>
+                            <td>Delhi → Jaipur</td>
+                            <td>6,200</td>
+                            <td><span class="status-pill success">Normal</span></td>
+                            <td style="color: #EF4444;">-2.1% <i class="fas fa-arrow-down"></i></td>
+                            <td>89%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+
+            // Create gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(79, 70, 229, 0.4)');
+            gradient.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: [12000, 19000, 15000, 25000, 22000, 45000, 42000],
+                        borderColor: '#4F46E5',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#4F46E5',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 12,
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            displayColors: false,
+                            callbacks: {
+                                label: function (context) {
+                                    return '₹' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                callback: function (value) {
+                                    return '₹' + value / 1000 + 'k';
+                                },
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Profile Settings | AI Bus Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css?v=20260403a">
+    <script src="static/js/api.js?v=20260403a"></script>
+    <script src="static/js/modern-dashboard.js?v=20260403a"></script>
+    <style>
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        .avatar-section {
+            background: var(--surface-white);
+            border-radius: var(--radius-lg);
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 20px;
+        }
+
+        .profile-img-lg {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid #e0e7ff;
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.2);
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .profile-img-lg:hover {
+            transform: scale(1.05);
+            border-color: var(--primary-blue);
+        }
+
+        .settings-card {
+            background: var(--surface-white);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .settings-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--primary-blue);
+            border-top-left-radius: var(--radius-lg);
+            border-bottom-left-radius: var(--radius-lg);
+        }
+
+        .settings-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-header i {
+            font-size: 24px;
+            color: var(--primary-blue);
+            margin-right: 16px;
+            background: #e0e7ff;
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .card-header h4 {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-blue);
+            background: #ffffff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group input:disabled {
+            background: #e2e8f0;
+            cursor: not-allowed;
+            color: #64748b;
+        }
+
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .switch-container:hover {
+            border-color: #cbd5e1;
+        }
+
+        .switch-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .switch-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+
+        .switch-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-blue);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .btn-modern {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary-modern {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #4338ca 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-outline-modern {
+            background: transparent;
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .btn-outline-modern:hover {
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            vertical-align: super;
+            margin-left: 8px;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        @media (max-width: 900px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>SmartBus</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search Bus</span>
+                </a>
+                <a href="my-bookings.html" class="nav-item">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>My Bookings</span>
+                </a>
+                <a href="loyalty.html" class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Loyalty Points</span>
+                </a>
+                <a href="membership.html" class="nav-item">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Membership</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item active">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="login.html" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-dark);">Account Settings</h2>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="profile-layout">
+                    <!-- Left Sidebar (Avatar) -->
+                    <div class="avatar-section">
+                        <img src="" id="profile-avatar" alt="User Profile" class="profile-img-lg" style="display: none;">
+                        <div id="profile-avatar-fallback" class="profile-img-lg" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary-blue) 0%, #4338ca 100%); color: white; font-size: 64px; font-weight: bold; margin: 0 auto 24px auto;">
+                            ?
+                        </div>
+                        <h3 id="display-name" style="font-size: 20px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark);">Loading...</h3>
+                        <p id="display-role" style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Passenger Account</p>
+                        
+                        <button class="btn-modern btn-outline-modern" style="width: 100%; margin-bottom: 16px;">
+                            <i class="fas fa-camera"></i> Change Avatar
+                        </button>
+                        <p style="font-size: 12px; color: var(--text-muted);">Allowed formats: JPG, PNG. Max size: 2MB.</p>
+                    </div>
+
+                    <!-- Right Column (Settings Cards) -->
+                    <div>
+                        <!-- Section 1: Personal Info -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <i class="fas fa-user-edit"></i>
+                                <h4>Personal Information</h4>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>First Name</label>
+                                    <input type="text" id="profile-first-name" value="" placeholder="e.g. John">
+                                </div>
+                                <div class="form-group">
+                                    <label>Last Name</label>
+                                    <input type="text" id="profile-last-name" value="" placeholder="e.g. Doe">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email Address</label>
+                                    <input type="email" id="profile-email" value="" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="profile-phone" value="" placeholder="+91 0000000000">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Gender</label>
+                                    <select id="profile-gender">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer_not_to_say">Prefer not to say</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 24px;">
+                                    <label>Date of Birth</label>
+                                    <input type="date" id="profile-dob">
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <button class="btn-modern btn-primary-modern" onclick="saveProfile()">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Travel Preferences -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <i class="fas fa-couch"></i>
+                                <h4>Travel Preferences <span class="badge-pro">AI PRO</span></h4>
+                            </div>
+                            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Our AI automatically selects seats matching your preferences when auto-assigning.</p>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Preferred Seat Type</label>
+                                    <select id="pref-seat">
+                                        <option value="window">Window Seat First</option>
+                                        <option value="aisle">Aisle Seat First</option>
+                                        <option value="any">No Preference</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Preferred Travel Time</label>
+                                    <select id="pref-time">
+                                        <option value="night">Night Journey (Sleeper)</option>
+                                        <option value="morning">Early Morning</option>
+                                        <option value="evening">Late Evening</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="switch-container">
+                                <div class="switch-text">
+                                    <span class="switch-title">Enable Auto-booking with AI</span>
+                                    <span class="switch-desc">Automatically confirm tickets if fares drop below your saved threshold.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Notification Settings -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <i class="fas fa-bell"></i>
+                                <h4>Notification Alerts</h4>
+                            </div>
+
+                            <div class="switch-container">
+                                <div class="switch-text">
+                                    <span class="switch-title">Price Drop Alerts</span>
+                                    <span class="switch-desc">Receive instant notifications when fares drop on your saved routes.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="switch-container">
+                                <div class="switch-text">
+                                    <span class="switch-title">Trip Reminders (SMS & Push)</span>
+                                    <span class="switch-desc">Get boarding alerts and live live location tracking 1 hour before departure.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="switch-container">
+                                <div class="switch-text">
+                                    <span class="switch-title">Promotional Offers</span>
+                                    <span class="switch-desc">Receive exclusive loyalty rewards and monthly membership discounts.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Security -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <i class="fas fa-shield-alt"></i>
+                                <h4>Security & Access</h4>
+                            </div>
+                            
+                            <div class="switch-container">
+                                <div class="switch-text">
+                                    <span class="switch-title">Two-Factor Authentication (2FA)</span>
+                                    <span class="switch-desc">Add an extra layer of security to your account during login.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div style="margin-top: 24px; display: flex; gap: 16px;">
+                                <button class="btn-modern btn-outline-modern">
+                                    <i class="fas fa-key"></i> Change Password
+                                </button>
+                                <button class="btn-modern" style="color: #ef4444; border: 2px solid #ef4444; background: transparent;">
+                                    <i class="fas fa-trash-alt"></i> Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Small script to dynamically set display name based on profile inputs initially loaded -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const fname = document.getElementById('profile-first-name')?.value;
+                const lname = document.getElementById('profile-last-name')?.value;
+                if (fname || lname) {
+                    const fallback = document.getElementById('profile-avatar-fallback');
+                    const displayName = document.getElementById('display-name');
+                    if (fallback) fallback.textContent = (fname?.[0] || lname?.[0] || '?').toUpperCase();
+                    if (displayName) displayName.textContent = `${fname || ''} ${lname || ''}`.trim();
+                }
+            }, 800); // give the profile fetch 800ms to populate values
+        });
+    </script>
+</body>
+
+</html>

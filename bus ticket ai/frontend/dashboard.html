@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Passenger Dashboard | AI Bus Booking Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/modern-dashboard.css">
+    <link rel="stylesheet" href="static/css/passenger-pages.css">
+    <link rel="stylesheet" href="static/css/premium-dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="static/js/api.js?v=20260402"></script>
+    <script src="static/js/modern-dashboard.js?v=20260402"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-bus-alt"></i>
+                <span>AI Bus Booking</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard/" class="nav-item active">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/login.html" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-navbar">
+                <div class="nav-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search routes, buses, or booking IDs">
+                </div>
+
+                <div class="nav-actions">
+                    <div class="notification-bell" onclick="location.href='/notifications/'">
+                        <i class="far fa-bell"></i>
+                        <span class="unread-badge">0</span>
+                    </div>
+
+                    <div class="user-profile-dropdown" onclick="location.href='/profile/'">
+                        <img src="" alt="User Avatar" class="profile-img">
+                        <div class="user-info-text desktop-only">
+                            <strong id="dashboard-user-name" style="display: block; font-size: 14px;">Passenger</strong>
+                            <small id="dashboard-user-membership" style="color: var(--text-muted); font-size: 12px;">Loading membership</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Premium Hero Section -->
+                <section class="hero-panel" style="padding: 48px; border-radius: 32px; margin-bottom: 32px; background: var(--primary-gradient); color: #fff; position: relative; overflow: hidden; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);">
+                    <div style="position: relative; z-index: 2;">
+                        <span class="page-shell-eyebrow" style="background: rgba(255,255,255,0.15); color: #fff; padding: 6px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; display: inline-block; backdrop-filter: blur(8px);">
+                            <i class="fas fa-sparkles" style="color: #ffd700;"></i> Intelligence Hub
+                        </span>
+                        <h1 id="dashboard-welcome-title" style="font-size: clamp(32px, 5vw, 42px); font-weight: 800; margin: 0 0 16px; letter-spacing: -0.02em;">Welcome back, Passenger</h1>
+                        <p id="dashboard-welcome-subtitle" style="font-size: 17px; opacity: 0.85; max-width: 600px; line-height: 1.7; font-weight: 400;">Your smart travel companion for routes, live forecasting, and seamless ticket management. Ready for your next journey?</p>
+                    </div>
+                </section>
+
+                <!-- Key Metrics Grid -->
+                <section class="stats-grid" style="margin-bottom: 32px;">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue"><i class="fas fa-ticket-alt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="dashboard-total-bookings">0</h3>
+                            <p>Total Tickets</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-orange"><i class="fas fa-bolt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="dashboard-upcoming-trips">0</h3>
+                            <p>Active Journeys</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green"><i class="fas fa-coins"></i></div>
+                        <div class="stat-info">
+                            <h3 id="dashboard-loyalty-points">0</h3>
+                            <p>Reward Points</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-purple"><i class="fas fa-route"></i></div>
+                        <div class="stat-info">
+                            <h3 id="dashboard-saved-routes">0</h3>
+                            <p>Quick Routes</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Hub Grid -->
+                <section class="passenger-card" style="margin-bottom: 32px;">
+                    <div class="passenger-card-header">
+                        <div>
+                            <h2 class="passenger-card-title">Travel Actions</h2>
+                            <p class="passenger-card-subtitle">One-tap access to your essential booking tools.</p>
+                        </div>
+                    </div>
+                    <div class="quick-actions-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <a href="/search-buses/" class="quick-action-card">
+                            <i class="fas fa-search-location"></i>
+                            <strong>Find a Bus</strong>
+                            <p>Routes & live fares</p>
+                        </a>
+                        <a href="/upcoming-trips/" class="quick-action-card">
+                            <i class="fas fa-clipboard-list"></i>
+                            <strong>Active Trips</strong>
+                            <p>Track your travel</p>
+                        </a>
+                        <a href="/saved-routes/" class="quick-action-card">
+                            <i class="fas fa-bookmark"></i>
+                            <strong>Saved Routes</strong>
+                            <p>Fast re-booking</p>
+                        </a>
+                        <a href="/location-reminder/" class="quick-action-card">
+                            <i class="fas fa-map-pin"></i>
+                            <strong>Reminders</strong>
+                            <p>Proximity alerts</p>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Intelligence & Alerts Row -->
+                <div class="dashboard-grid-2" style="margin-bottom: 32px;">
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Demand Forecast</h2>
+                                <p class="passenger-card-subtitle">AI-driven multi-day occupancy prediction.</p>
+                            </div>
+                            <span class="ai-badge">LIVE AI</span>
+                        </div>
+                        <div style="height: 320px; width: 100%; position: relative;">
+                            <canvas id="demandForecastChart"></canvas>
+                        </div>
+                    </section>
+
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Live Alerts</h2>
+                                <p class="passenger-card-subtitle">Real-time pricing and schedule notifications.</p>
+                            </div>
+                            <a href="/notifications/" class="btn btn-outline" style="font-size: 12px; padding: 6px 12px;">All Alerts</a>
+                        </div>
+                        <div class="reminder-stack" id="dashboardAlertsContainer">
+                            <div class="passenger-empty-state">
+                                <i class="fas fa-bell"></i>
+                                <div>Loading your live updates...</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Secondary Discover Section -->
+                <div class="dashboard-grid-3" style="margin-bottom: 32px;">
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <h2 class="passenger-card-title" style="font-size: 16px;">Most Viewed</h2>
+                        </div>
+                        <div id="dashboardFavoriteBusContainer">
+                            <div class="passenger-empty-state" style="padding: 20px;">
+                                <i class="fas fa-star" style="font-size: 20px;"></i>
+                                <div style="font-size: 12px;">Bus history loading...</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <h2 class="passenger-card-title" style="font-size: 16px;">Saved Routes</h2>
+                        </div>
+                        <div id="dashboardSavedRoutesContainer">
+                            <div class="passenger-empty-state" style="padding: 20px;">
+                                <i class="fas fa-bookmark" style="font-size: 20px;"></i>
+                                <div style="font-size: 12px;">Quick routes loading...</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <h2 class="passenger-card-title" style="font-size: 16px;">Recommended</h2>
+                        </div>
+                        <div id="dashboardRecommendedBusesContainer">
+                            <div class="passenger-empty-state" style="padding: 20px;">
+                                <i class="fas fa-magic" style="font-size: 20px;"></i>
+                                <div style="font-size: 12px;">Suggestions loading...</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Trips & Bookings Management -->
+                <div class="dashboard-grid-2">
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Next Journey</h2>
+                                <p class="passenger-card-subtitle">Track your upcoming boarding timings.</p>
+                            </div>
+                            <a href="/upcoming-trips/" class="btn btn-outline" style="font-size: 12px; padding: 6px 12px;">View All</a>
+                        </div>
+                        <div class="collection-stack" id="dashboardUpcomingTripsContainer">
+                            <div class="passenger-empty-state">
+                                <i class="fas fa-route"></i>
+                                <div>No journeys scheduled.</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="passenger-card">
+                        <div class="passenger-card-header">
+                            <div>
+                                <h2 class="passenger-card-title">Recent Tickets</h2>
+                                <p class="passenger-card-subtitle">Last confirmed tickets and history.</p>
+                            </div>
+                            <a href="/booking-history/" class="btn btn-outline" style="font-size: 12px; padding: 6px 12px;">History</a>
+                        </div>
+                        <div class="collection-stack" id="dashboardRecentBookingsContainer">
+                            <div class="passenger-empty-state">
+                                <i class="fas fa-ticket-alt"></i>
+                                <div>History loading...</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

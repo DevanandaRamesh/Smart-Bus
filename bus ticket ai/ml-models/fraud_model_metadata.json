@@ -1,0 +1,27 @@
+{
+  "model_name": "booking_anomaly_detector",
+  "model_type": "anomaly_detection",
+  "model_version": "2.0.0",
+  "training_date": "2026-03-14T18:30:19.617150",
+  "dataset_size": 500000,
+  "feature_columns": [
+    "Agency",
+    "Source",
+    "Destination",
+    "Bus Type",
+    "Fare Price (INR)",
+    "Total Seats",
+    "Duration (hours)",
+    "Price_Per_Seat",
+    "Price_Per_Hour"
+  ],
+  "performance_metrics": {
+    "estimated_anomaly_rate": 0.03,
+    "decision_score_min": -0.074505,
+    "decision_score_median": 0.030378,
+    "decision_score_max": 0.075193
+  },
+  "feature_importance": {},
+  "training_data_source": "indian_bus_fare_dataset.csv",
+  "notes": "Unsupervised anomaly detection trained on real route-fare patterns only."
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Management | SmartBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="/static/js/auth-guard.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>SmartBus</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="buses.html" class="menu-item">
+                <i class="fas fa-bus"></i>
+                <span>Bus Management</span>
+            </a>
+            <a href="routes.html" class="menu-item">
+                <i class="fas fa-route"></i>
+                <span>Route Management</span>
+            </a>
+            <a href="pricing-ai.html" class="menu-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Pricing Control</span>
+                <span class="ai-badge">Core</span>
+            </a>
+            <a href="operators.html" class="menu-item active">
+                <i class="fas fa-users-cog"></i>
+                <span>Operators</span>
+            </a>
+            <a href="reports.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics & Reports</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer" style="padding: 24px; border-top: 1px solid var(--admin-sidebar-hover);">
+            <a href="/index.html" class="menu-item" style="padding: 0; color: #ef4444;">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Back to Site</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div class="page-title">
+                <h1>Operator Management</h1>
+                <p>Manage bus operators, partners, and their credentials.</p>
+            </div>
+            <button class="btn" onclick="showOperatorModal()"
+                style="padding: 12px 24px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-user-plus me-2"></i> Register New Operator
+            </button>
+        </header>
+
+        <div class="admin-card">
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Operator Name</th>
+                            <th>Contact Person</th>
+                            <th>Email/Phone</th>
+                            <th>Active Buses</th>
+                            <th>Commission (%)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#OP-001</td>
+                            <td><strong>Neeta Travels</strong></td>
+                            <td>Suresh Sharma</td>
+                            <td style="font-size: 0.8rem; color: var(--admin-text-sub);">suresh@neeta.com<br>+91 98765
+                                43210</td>
+                            <td>12</td>
+                            <td>15%</td>
+                            <td><span class="status-pill success">Active Partner</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-text-sub); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-key"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#OP-002</td>
+                            <td><strong>Purple Travels</strong></td>
+                            <td>Rajesh Gupta</td>
+                            <td style="font-size: 0.8rem; color: var(--admin-text-sub);">info@purple.com<br>+91 98220
+                                12345</td>
+                            <td>24</td>
+                            <td>12%</td>
+                            <td><span class="status-pill success">Active Partner</span></td>
+                            <td>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-primary); background: none; border: none; cursor: pointer; margin-right: 12px;"><i
+                                        class="fas fa-edit"></i></button>
+                                <button class="btn-icon"
+                                    style="color: var(--admin-text-sub); background: none; border: none; cursor: pointer;"><i
+                                        class="fas fa-key"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Total Fleet Size</h3>
+                    <div class="value">142 Buses</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h3>Commission Earned</h3>
+                    <div class="value">₹1.2L <span style="font-size: 0.8rem; color: #10B981;">+8%</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Register Operator Modal -->
+    <div id="operatorModal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 32px; border-radius: 16px; width: 90%; max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Register New Operator</h2>
+                <button onclick="closeOperatorModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+
+            <form id="operatorForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Agency
+                        Name</label>
+                    <input type="text" placeholder="e.g. Anand Travels" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Contact
+                            Person</label>
+                        <input type="text" placeholder="Full Name" required
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Phone</label>
+                        <input type="tel" placeholder="+91..." required
+                            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Email
+                        Address</label>
+                    <input type="email" placeholder="contact@agency.com" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Commission
+                        Rate (%)</label>
+                    <input type="number" value="10" min="1" max="50"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" onclick="closeOperatorModal()" class="btn"
+                        style="padding: 10px 20px; background: #eee; border-radius: 6px; cursor: pointer;">Cancel</button>
+                    <button type="submit" class="btn"
+                        style="padding: 10px 20px; background: var(--admin-primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Complete
+                        Registration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showOperatorModal() {
+            document.getElementById('operatorModal').style.display = 'flex';
+        }
+
+        function closeOperatorModal() {
+            document.getElementById('operatorModal').style.display = 'none';
+        }
+
+        document.getElementById('operatorForm').onsubmit = function (e) {
+            e.preventDefault();
+            alert('Partner registration request sent successfully! Our team will review the credentials.');
+            closeOperatorModal();
+        }
+    </script>
+</body>
+
+</html>

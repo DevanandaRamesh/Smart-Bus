@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>My Bookings | AI Bus Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="static/js/api.js"></script>
+    <script src="static/js/modern-dashboard.js"></script>
+
+    <style>
+        :root {
+            --primary: #0A1F44;
+            --accent: #FF6B00;
+            --success: #2ECC71;
+            --warning: #F1C40F;
+            --danger: #E74C3C;
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(10, 31, 68, 0.08);
+            --shadow-lg: 0 12px 24px rgba(10, 31, 68, 0.12);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: var(--card-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--accent);
+            font-size: 1.8rem;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notification {
+            position: relative;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .notification:hover {
+            color: var(--primary);
+        }
+
+        .badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--card-bg);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+            background: var(--bg-color);
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: #E5E7EB;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header Section */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-card:nth-child(1) {
+            border-left-color: var(--primary);
+        }
+
+        .summary-card:nth-child(2) {
+            border-left-color: #3498db;
+        }
+
+        .summary-card:nth-child(3) {
+            border-left-color: var(--success);
+        }
+
+        .summary-card:nth-child(4) {
+            border-left-color: var(--danger);
+        }
+
+        .summary-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .summary-card:nth-child(1) .summary-icon {
+            background: rgba(10, 31, 68, 0.1);
+            color: var(--primary);
+        }
+
+        .summary-card:nth-child(2) .summary-icon {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        .summary-card:nth-child(3) .summary-icon {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .summary-card:nth-child(4) .summary-icon {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .summary-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        .summary-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Filters */
+        .controls-section {
+            background: var(--card-bg);
+            padding: 1.2rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-color);
+            padding: 0.3rem;
+            border-radius: 8px;
+        }
+
+        .filter-tab {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-tab.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-muted);
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background: var(--bg-color);
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(10, 31, 68, 0.1);
+        }
+
+        /* Booking List */
+        .booking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .booking-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 0.8fr;
+            gap: 2rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .booking-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Card Sections */
+        .card-left,
+        .card-middle,
+        .card-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .card-middle {
+            border-left: 1px dashed var(--border-color);
+            border-right: 1px dashed var(--border-color);
+            padding: 0 2rem;
+        }
+
+        .card-right {
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        /* Bus Details */
+        .bus-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .route-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .route-info i {
+            color: var(--accent);
+            opacity: 0.7;
+        }
+
+        .time-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+        }
+
+        .time-detail strong {
+            color: var(--text-dark);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .seat-badge {
+            display: inline-block;
+            background: var(--bg-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* AI Insights Section */
+        .ai-header {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ai-header i {
+            color: var(--accent);
+        }
+
+        .demand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .demand-high {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .demand-medium {
+            background: rgba(241, 196, 15, 0.15);
+            color: #d4ac0d;
+        }
+
+        .demand-low {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .ai-metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .ai-metric span:last-child {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .price-paid {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .original-price {
+            font-size: 1rem;
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Actions */
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-upcoming {
+            background: #3498db;
+            color: white;
+        }
+
+        .status-cancelled {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-cancel:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Analytics Section */
+        .analytics-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .analytics-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+
+        .insight-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .insight-card {
+            background: var(--bg-color);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--accent);
+        }
+
+        .insight-card h4 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .insight-card p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .insight-card span {
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 31, 68, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-block {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-block span {
+            color: var(--text-muted);
+        }
+
+        .modal-block strong {
+            color: var(--text-dark);
+        }
+
+        .total-block {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 1rem;
+            border-bottom: none;
+            background: rgba(46, 204, 113, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        /* Cancel Modal specific */
+        .warning-box {
+            background: rgba(241, 196, 15, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            color: #b9980d;
+            font-weight: 600;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-solid-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-solid-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-solid-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-solid-primary:hover {
+            background: #06122e;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .booking-card {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card-middle {
+                border-left: none;
+                border-right: none;
+                border-top: 1px dashed var(--border-color);
+                border-bottom: 1px dashed var(--border-color);
+                padding: 1.5rem 0;
+                margin: 0.5rem 0;
+            }
+
+            .card-right {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .btn-group {
+                flex-direction: row;
+                width: auto;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-tabs {
+                overflow-x: auto;
+            }
+
+            .card-right {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-bus"></i> AI Bus Booking
+        </div>
+        <div class="nav-actions">
+            <div class="notification">
+                <i class="fas fa-bell"></i>
+                <div class="badge">3</div>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <span style="font-weight: 600; font-size: 0.9rem;">John Doe <i class="fas fa-chevron-down"
+                        style="font-size: 0.8rem; margin-left:4px;"></i></span>
+            </div>
+            <button class="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">My Bookings</h1>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-icon"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="summary-info">
+                        <h3 id="total-bookings-count">-</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="summary-info">
+                        <h3 id="upcoming-trips-count">-</h3>
+                        <p>Upcoming Trips</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="summary-info">
+                        <h3 id="completed-trips-count">-</h3>
+                        <p>Completed Trips</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon"><i class="fas fa-times-circle"></i></div>
+                    <div class="summary-info">
+                        <h3 id="cancelled-trips-count">-</h3>
+                        <p>Cancelled Trips</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="controls-section">
+            <div class="filter-tabs">
+                <button class="filter-tab">All</button>
+                <button class="filter-tab active">Upcoming</button>
+                <button class="filter-tab">Completed</button>
+                <button class="filter-tab">Cancelled</button>
+            </div>
+
+            <div class="search-filters">
+                <div class="input-group">
+                    <i class="fas fa-calendar"></i>
+                    <select>
+                        <option>Last 30 Days</option>
+                        <option>Last 3 Months</option>
+                        <option>2026</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search by Booking ID...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking List -->
+        <div class="booking-list" id="booking-list-container">
+            <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                <p>Loading your bookings...</p>
+            </div>
+        </div>
+
+        <!-- AI Insights Section -->
+        <div class="analytics-panel">
+            <h2 class="analytics-title">
+                <i class="fas fa-magic" style="color: var(--accent);"></i>
+                Your Smart Travel Insights (Powered by AI)
+            </h2>
+            <div class="analytics-grid">
+                <div class="insight-cards">
+                    <div class="insight-card">
+                        <h4>Total Money Saved via AI</h4>
+                        <p id="total-saved-money">-</p>
+                        <span id="saved-money-percent">-</span>
+                    </div>
+                    <div class="insight-card">
+                        <h4>Most Frequent Route</h4>
+                        <p style="font-size: 1.2rem;" id="most-frequent-route">-</p>
+                        <span style="color: var(--text-muted);" id="frequent-route-count">-</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="demandPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('detailsModal')"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title">Booking Details</h2>
+
+            <div class="modal-block">
+                <span>Passenger:</span>
+                <strong id="modal-passenger-name">-</strong>
+            </div>
+            <div class="modal-block">
+                <span>Base Fare:</span>
+                <strong id="modal-base-fare">-</strong>
+            </div>
+            <div class="modal-block">
+                <span>AI Demand Adjustment:</span>
+                <strong style="color: var(--danger);" id="modal-ai-adjustment">-</strong>
+            </div>
+            <div class="modal-block">
+                <span>Loyalty Discount:</span>
+                <strong style="color: var(--success);" id="modal-loyalty-discount">-</strong>
+            </div>
+            <div class="modal-block total-block">
+                <span>Final Price Paid:</span>
+                <strong id="modal-final-price">-</strong>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">
+                <strong>Cancellation Policy:</strong> Free cancellation up to 24 hours before departure. After that, a
+                50% fee applies.
+            </p>
+        </div>
+    </div>
+
+    <!-- Cancel Modal -->
+    <div class="modal" id="cancelModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('cancelModal')"><i class="fas fa-times"></i></button>
+            <h2 class="modal-title" style="color: var(--danger);">Cancel Booking</h2>
+
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle" style="margin-top: 2px;"></i>
+                <div>
+                    <strong>AI Alert:</strong> <span id="cancel-ai-alert">-</span>
+                </div>
+            </div>
+
+            <div class="modal-block">
+                <span>Amount Paid:</span>
+                <strong id="cancel-amount-paid">-</strong>
+            </div>
+            <div class="modal-block">
+                <span>Cancellation Fee:</span>
+                <strong id="cancel-fee">-</strong>
+            </div>
+            <div class="modal-block total-block" style="background: rgba(231, 76, 60, 0.1); color: var(--danger);">
+                <span>Refund Amount:</span>
+                <strong id="cancel-refund-amount">-</strong>
+            </div>
+
+            <div class="modal-block" style="flex-direction:column; gap:8px;">
+                <label for="cancelReason" style="font-weight:600;">Cancellation Reason (optional)</label>
+                <textarea id="cancelReason" rows="3" placeholder="Share a short reason for canceling" style="width:100%; border:1px solid var(--border-color); border-radius:8px; padding:10px; font-family:'Outfit', sans-serif;"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-solid-danger" id="cancelConfirmBtn" onclick="confirmCancelBooking()">Confirm Cancel</button>
+                <button class="btn btn-solid-primary" onclick="closeModal('cancelModal')">Keep Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Logic
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close on outside click
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        <!-- Chart initialization is now handled in modern-dashboard.js -->
+
+    </script>
+    <script>
+        console.log("Inline script running");
+        window.addEventListener('error', function (e) {
+            const errDiv = document.createElement('div');
+            errDiv.style.cssText = "position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:10000; padding:10px;";
+            errDiv.innerText = "JS Error: " + e.message + " at " + e.filename + ":" + e.lineno;
+            document.body.appendChild(errDiv);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Inline DOMContentLoaded");
+            if (typeof api === 'undefined') {
+                console.error("API is UNDEFINED in inline script!");
+            } else {
+                console.log("API is defined in inline script");
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,40 @@
+.venv/
+venv/
+__pycache__/
+
+*.pkl
+*.h5
+*.pt
+
+*.mp4
+*.avi
+datasets/
+data/
+
+db.sqlite3
+media/
+
+
+# Virtual env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Database
+*.sqlite3
+
+# Env files
+.env
+
+# Static files (Django collectstatic)
+backend/staticfiles/
+
+# Logs
+*.log
+logs/
+
+# ML models (if large)
+*.pkl
+*.h5
